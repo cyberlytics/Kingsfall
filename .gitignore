@@ -10,3 +10,6 @@
 *.run.xml
 *.bcf
 *-blx.bib
+*.synctex.gz
+*.upa
+*.upd
