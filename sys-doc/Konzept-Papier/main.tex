@@ -1,0 +1,64 @@
+\PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
+\documentclass[conference,a4paper,flushend]{cs-techrep}
+\pdfoutput=1
+
+\addbibresource{embedded.bib}
+\addbibresource{webdev_commons.bib}
+\addbibresource{cpn_all_all.bib}
+
+% --- Autoren & Titel ---
+\cstechrepAuthorListTex{Vorname1 Nachname1, Vorname2 Nachname2, Vorname3 Nachname3, Vorname4 Nachname4, Vorname5 Nachname5, Christoph P.\ Neumann}
+\cstechrepAuthorListBib{Vorname1 Nachname1 and Vorname2 Nachname2 and Vorname3 Nachname3 and Vorname4 Nachname4 and Vorname5 Nachname5 and Christoph P. Neumann}
+\cstechrepTitleTex{CatchyName: A MEVN-based Cloud Application for Incidence Figures and Vaccination Progress}
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+
+% --- Metadaten ---
+\cstechrepDepartment{CyberLytics\-/Lab at the Department of Electrical Engineering, Media, and Computer Science}
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Germany}
+\cstechrepType{Concept Paper}
+\cstechrepYear{2024}
+\cstechrepMonth{3}
+\cstechrepNumber{CL-CP-\cstechrepYear{}-42}
+\cstechrepLang{english}
+
+% Selbst-Referenz Generierung
+\filecontentsForceExpansion|[]
+\begin{filecontents*}[overwrite]{selfref.bib}
+    @TECHREPORT{selfref,
+        author = {|cstechrepAuthorListBib},
+        title  = {\cstechrepTitleBib},
+        institution = {\cstechrepInstitution, \cstechrepDepartment},
+        type   = {\cstechrepType},
+        number = {\cstechrepNumber},
+        year   = {|cstechrepYear},
+        month  = {|cstechrepMonth},
+        langid  = {|cstechrepLang},
+    }
+\end{filecontents*}
+
+\usepackage{fontawesome}
+\usepackage{relsize}
+\usepackage{lipsum}
+\usepackage[edges]{forest}
+\usetikzlibrary{fit}
+
+\begin{acronym}
+    \acro{gui}[GUI]{Graphical User Interface}
+    \acro{ide}[IDE]{Integrated Development Environment}
+\end{acronym}
+
+\begin{document}
+\selectlanguage{\cstechrepLang}
+\maketitle
+
+\input{chapters/0_abstract}
+\input{chapters/1_introduction}
+\input{chapters/2_related_work}
+\input{chapters/3_functional_design}
+\input{chapters/4_requirements}
+\input{chapters/5_technical_stack}
+
+\sloppy
+\printbibliography[notcategory=selfref]
+\end{document}

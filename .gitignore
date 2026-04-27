@@ -1,0 +1,12 @@
+*.aux
+*.log
+*.out
+*.pdf
+*.bbl
+*.blg
+*.toc
+*.fdb_latexmk
+*.fls
+*.run.xml
+*.bcf
+*-blx.bib
