@@ -1,0 +1,37 @@
+Einleitung
+Kingsfall ist ein rundenbasiertes Multiplayer-Spiel, bei dem sich die Spieler gegenseitig auf einer 2D-Karte angreifen. Hierbei besitzt jeder Teilnehmer eine eigene Basis, die ausgebaut werden kann. Ziel des Spiels ist es gegnerische Basen/Territorien einzunehmen und als letztes übrig zu bleiben. Gespielt wird jeder gegen jeden.
+Da der Client von Kingsfall mit Java programmiert wird, bietet es eine breite Plattform-Kompatibilität auf allen PCs und Laptops. Außerdem ist es aufgrund der geringen Bildauflösung und der effizienten Programmierung extrem ressourcenschonend. Hinzu kommt eine Anmeldefunktion, sodass der Fortschritt des Spielers gespeichert wird.
+
+
+Verwandte Arbeiten
+Die Spiele State.io und Openfront haben uns inspiriert.
+Das Erstgenannte ist sehr simpel gehalten. Die Karte ist aufgeteilt in feste Territorien. Jeder dieser Bereiche hat nur eine Basis, die als Kreis gekennzeichnet ist. Über jeder Basis wird die Truppenanzahl angezeigt, die sich automatisch mit der Zeit erhöht. Bei einem Angriff stürmen alle Truppen der eigenen Basis die gegnerische, wobei sich die Truppen 1 zu 1 auslöschen. Bei einem Sieg gehört dem Spieler dieses Territorium mit der Basis. In State.io spielt man jedoch gegen computergesteuerte Gegner. Es gibt Stand April 2026 kein Multiplayer.
+
+Openfront hingegen ist weitgehend komplexer. Die Territorien sind dynamisch. Bei einem Kampf geht Fläche des einen Teritoriums auf das andere über. Statt einer einheitlichen Basis kann der 
+Spieler mit der eigenen Währung Gebäude wie Städte, Häfen oder Abwehrposten kaufen. Neben den computergesteuerten Gegner ist hier echter Multiplayer möglich.
+
+
+
+Anforderungen
+MVP:
+- Karte mit 1 Basis pro Spieler
+- Truppen
+- Angriffsmöglichkeit
+- Anmeldung/Registrierung mit Name und Passwort
+- Speicherung in Datenbank
+- Erkennung wenn Spieler leavt
+- Lootboxen
+
+Bonus:
+- mehrere Arten von Truppen
+- Ingame Währung & Verbesserungen (z.B 1.2 fache Angriffsgeschwindigkeit, mehr Schaden)
+- Gebäude
+- öffentliche/private Lobbies
+- Sound/Musik
+- Einstellungsmenu (Lautstärke)
+
+
+Technisches Grobkonzept
+Kingsfall folgt der Client/Server Architektur. Der Client ist eine Java-Applikation mit Oberfläche und somit Cross-Platform. Die Spieldynamik stützt auf der Bibliothek jMonkeyEngine. Zum Testen wird jUnit hergenommen. Gradle wird als Build-Tool dienen. Gesteuert wird das Spiel mit Maus und Tastatur. Die Grafiken haben eine geringe Auflösung (in etwa 32x32px). Kommentare und Variablen-/Methoden-/Klassennamen im Code - als auch der dem Spieler angezeigte Text sind in Englisch verfasst.
+Der Server ist ebenfalls in Java geschrieben. Auch hier wird jUnit und Gradle verwendet. Der Server wird in einem Docker Container verpackt und online gehostet.
+Der Client sendet die Befehle des Spielers weiter an den Server, der diese an alle verbundenen Clients weiterleitet. Je nach Bedarf sendet der Server in definierten Zeitabständen den aktuellen Spielabstand, um alle Clients synchron zu halten.
