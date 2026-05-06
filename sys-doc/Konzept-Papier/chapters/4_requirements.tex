@@ -2,11 +2,74 @@
 
 \subsection{MUST}
 \begin{enumerate}[{US}1]
-    \item \textbf{Titel}: Als [Rolle] möchte ich [Ziel], um [Nutzen].
-    \begin{enumerate}
-        \item Given... When... Then...
-    \end{enumerate}
+	% --- US 1 ---
+	\item \textbf{Initiales Karten-Setup mit Spieler-Basen}: Als Spieler möchte ich, dass beim Start einer Spielrunde eine Karte generiert wird, die für jeden Teilnehmer genau eine Startbasis bereithält, um einen fairen Wettbewerb und den Beginn der Einheitenproduktion zu ermöglichen.
+	\begin{enumerate}
+		\item \textbf{Given}: Das System wurde mit einer Anzahl $n$ an Spielern (menschlich/KI) gestartet und die Karteninitialisierung beginnt.
+		\item \textbf{When}: Der Generierungsalgorithmus die Zellen der Karte platziert.
+		\item \textbf{And}: Die Positionierung erfolgt symmetrisch oder algorithmisch fair, sodass alle Spieler die gleiche Distanz zu neutralen Zellen haben.
+		\item \textbf{Then}: Das System weist jedem Spieler eine Basis-Zelle in seiner spezifischen Farbe (z.B. Blau, Rot) zu.
+		\item \textbf{And}: Alle restlichen Zellen werden als "Neutral" in der Farbe Grau markiert.
+	\end{enumerate}
+	
+	% --- US 2 ---
+	\item \textbf{Truppenvisualisierung und -bewegung}: Als Spieler möchte ich, dass Truppen als visuelle Partikelschwärme zwischen den Basen fließen, um jederzeit die Stärke und das Ziel von Angriffen sowie feindliche Bewegungen optisch zu erfassen.
+	\begin{enumerate}
+		\item \textbf{Given}: Ein Spieler hat Truppen von einer Quellbasis zu einer Zielbasis entsendet.
+		\item \textbf{When}: Die Truppenbewegung auf der Karte dargestellt wird.
+		\item \textbf{And}: Die Bewegung erfolgt auf einem direkten Vektor mittels linearer Interpolation zwischen den Mittelpunkten der Quell- und Zielbasis.
+		\item \textbf{Then}: Erreichen die Truppen die Zielbasis, wird deren Wert mit dem aktuellen Basiswert verrechnet (Addition bei Verstärkung, Subtraktion bei Angriff).
+		\item \textbf{And}: Das visuelle Partikel-Objekt wird nach der Verrechnung erfolgreich vom Spielfeld gelöscht.
+	\end{enumerate}
+	\clearpage
+	
+	% --- US 3 ---
+	\item \textbf{Automatische Truppengenerierung in Basen}: Als Spieler möchte ich, dass meine besetzten Basen kontinuierlich neue Truppen produzieren, um Expansionen vorantreiben und mich verteidigen zu können.
+	\begin{enumerate}
+		\item \textbf{Given}: Eine Basis ist einem Spieler zugeordnet und das Kapazitätslimit $L$ ist noch nicht erreicht.
+		\item \textbf{When}: Das festgesetzte Zeitintervall $T$ (Tick-Rate) verstreicht.
+		\item \textbf{And}: Die Produktionsrate wird dynamisch basierend auf dem aktuellen Level der Basis berechnet.
+		\item \textbf{Then}: Der Truppenwert $N$ der Basis wird automatisch um den produzierten Wert erhöht.
+		\item \textbf{And}: Die Erzeugung stoppt zwingend, sobald der Truppenwert $N$ das Kapazitätslimit $L$ der Basis erreicht hat.
+	\end{enumerate}
+	
+	% --- US 4 ---
+	\item \textbf{Benutzerregistrierung}: Als neuer Spieler möchte ich ein Benutzerkonto mit Name und Passwort erstellen, um eine eindeutige Identität im Spiel zu besitzen und persönliche Highscores zu sichern.
+	\begin{enumerate}
+		\item \textbf{Given}: Die Registrierungsmaske wird aufgerufen und enthält die Pflichtfelder Benutzername (Text) und Passwort (maskiert).
+		\item \textbf{When}: Der Nutzer Daten in die Felder eingibt und den Registrierungsprozess startet.
+		\item \textbf{And}: Das System validiert den Benutzernamen auf eine Länge zwischen 3 und 12 Zeichen (nur alphanumerisch und Unterstriche erlaubt).
+		\item \textbf{Then}: Das System erzwingt eine Passwortstärke von mindestens 8 Zeichen durch eine Echtzeit-Input-Prüfung.
+		\item \textbf{And}: Bei erfolgreicher Validierung wird das Konto erstellt und der Spieler erhält Zugriff auf seine individuelle Identität.
+	\end{enumerate}
+	
+	% --- US 5 ---
+	\item \textbf{Benutzer-Anmeldung (Login)}: Als registrierter Spieler möchte ich mich mit meinen Zugangsdaten einloggen, um Zugriff auf meine bereits erspielten Basen-Skins und Statistiken zu erhalten.
+	\begin{enumerate}
+		\item \textbf{Given}: Der Spieler befindet sich auf der Login-Maske und ein gültiges Benutzerkonto existiert in der Datenbank.
+		\item \textbf{When}: Der Spieler seine Zugangsdaten eingibt und auf "Anmelden" klickt.
+		\item \textbf{And}: Das System gibt bei fehlerhafter Kombination nur eine unspezifische Fehlermeldung ("Name oder Passwort falsch") aus und aktiviert nach drei Fehlversuchen einen 60-sekündigen Cooldown-Timer.
+		\item \textbf{Then}: Bei korrekter Übereinstimmung mit dem Datenbankeintrag wird der Spieler direkt in das Hauptmenü weitergeleitet.
+		\item \textbf{And}: Die benutzerspezifischen Daten, wie das Profilbild und Statistiken, werden erfolgreich geladen.
+	\end{enumerate}
+	\item \textbf{Erkennung und Behandlung von Spielverlassen}: Als System möchte ich das Verlassen eines Spielers sofort erkennen, damit das Spiel für die verbleibenden Teilnehmer fair weitergeführt oder beendet werden kann.
+	\begin{enumerate}
+		\item \textbf{Given}: Eine aktive Spielrunde läuft und alle Teilnehmer sind mit dem Server verbunden.
+		\item \textbf{When}: Die Antwort auf den Heartbeat-Mechanismus (Ping/Pong) länger als $T=5$ Sekunden ausbleibt oder die App geschlossen wird.
+		\item \textbf{And}: Das System den Status des betroffenen Spielers intern auf "Disconnected" setzt.
+		\item \textbf{Then}: Die verbleibenden Spieler erhalten eine visuelle Benachrichtigung am oberen Bildschirmrand ("Spieler [Name] hat das Spiel verlassen").
+		\item \textbf{And}: Eine KI übernimmt die Steuerung der verlassenen Basis, um den Spielfluss aufrechtzuerhalten.
+	\end{enumerate}
+	\item \textbf{Öffnen von Beutekisten (Lootboxen)}: Als Spieler möchte ich Lootboxen gegen In-Game-Währung erwerben und öffnen können, um zufällige kosmetische Gegenstände zur Individualisierung zu erhalten.
+	\begin{enumerate}
+		\item \textbf{Given}: Der Spieler verfügt über mindestens 100 Goldmünzen (In-Game-Währung) und befindet sich in der Store-Ansicht.
+		\item \textbf{When}: Der Spieler eine "Standard-Box" zum Festpreis von 100 Goldmünzen erwirbt und auf "Öffnen" klickt.
+		\item \textbf{And}: Das System eine serverbasierte Zufallsberechnung (RNG) startet.
+		\item \textbf{Then}: Wird ein Item aus dem Pool basierend auf den Wahrscheinlichkeiten Common (70\%), Rare (25\%) oder Epic (5\%) ausgewählt.
+		\item \textbf{And}: Das erhaltene Item wird dem Inventar des Spielers dauerhaft hinzugefügt und der Betrag vom Kontostand abgezogen.
+	\end{enumerate}
+	
 \end{enumerate}
 
 \subsection{SHOULD}
-\subsection{COULD}
+% Hier geht es weiter...
