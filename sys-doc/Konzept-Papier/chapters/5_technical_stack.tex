@@ -1,2 +1,4 @@
 \section{Technology Stack}
-Details zum MEVN-Stack (MongoDB, Express, Vue.js, Node.js) und Cloud-Hosting.
+Kingsfall folgt der Client/Server Architektur. Der Client ist eine Java-Applikation mit Oberfläche und somit Cross-Platform. Die Spieldynamik stützt auf der Bibliothek jMonkeyEngine. Zum Testen wird jUnit hergenommen. Gradle wird als Build-Tool dienen. Gesteuert wird das Spiel mit Maus und Tastatur. Die Grafiken haben eine geringe Auflösung (in etwa 32x32px). Kommentare und Variablen-/Methoden-/Klassennamen im Code - als auch der dem Spieler angezeigte Text sind in Englisch verfasst.
+Der Server ist ebenfalls in Java geschrieben. Auch hier wird jUnit und Gradle verwendet. Der Server wird in einem Docker Container verpackt und online gehostet.
+Der Client sendet die Befehle des Spielers weiter an den Server, der diese an alle verbundenen Clients weiterleitet. Je nach Bedarf sendet der Server in definierten Zeitabständen den aktuellen Spielabstand, um alle Clients synchron zu halten.
