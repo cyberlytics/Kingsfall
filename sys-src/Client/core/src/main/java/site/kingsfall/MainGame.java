@@ -1,32 +1,24 @@
-package com.mygame.rts;
+package site.kingsfall;
 
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.Input;
-import com.badlogic.gdx.InputAdapter;
-import com.mygame.rts.entities.Unit;
+import com.badlogic.gdx.utils.viewport.*;
+import site.kingsfall.entities.Unit;
 
 import java.util.ArrayList;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class MainGame extends ApplicationAdapter {
-    private SpriteBatch batch;
-    private Texture image;
     private ShapeRenderer shape;
-    Unit unit;
-    float dragStartX;
-    float dragStartY;
-    boolean dragging = false;
-    ArrayList<Unit> units = new ArrayList<>();
+    private int dragStartX, dragStartY;
+    private boolean dragging = false;
+    private ArrayList<Unit> units = new ArrayList<>();
+    private Viewport viewport;
 
     @Override
     public void create() {
-        batch = new SpriteBatch();
-        image = new Texture("libgdx.png");
+        viewport = new FitViewport(640, 480);
         shape = new ShapeRenderer();
         units.add(new Unit(100, 100));
         units.add(new Unit(200, 100));
@@ -36,7 +28,7 @@ public class MainGame extends ApplicationAdapter {
             @Override
             public boolean touchDown(int screenX, int screenY, int pointer, int button) {
 
-                float worldY = Gdx.graphics.getHeight() - screenY;
+                int worldY = Gdx.graphics.getHeight() - screenY;
 
                 if(button == Input.Buttons.LEFT) {
                     // Selection (already working on drag or click)
@@ -65,13 +57,13 @@ public class MainGame extends ApplicationAdapter {
 
                     dragging = false;
 
-                    float endX = screenX;
-                    float endY = Gdx.graphics.getHeight() - screenY;
+                    int endY = Gdx.graphics.getHeight() - screenY;
 
-                    float minX = Math.min(dragStartX, endX);
-                    float maxX = Math.max(dragStartX, endX);
-                    float minY = Math.min(dragStartY, endY);
-                    float maxY = Math.max(dragStartY, endY);
+                    int minX = Math.min(dragStartX, screenX);
+                    int maxX = Math.max(dragStartX, screenX);
+                    int minY = Math.min(dragStartY, endY);
+                    int maxY = Math.max(dragStartY, endY);
+
 
                     for(Unit u : units) {
                         u.selected = false;
@@ -93,7 +85,6 @@ public class MainGame extends ApplicationAdapter {
 
     @Override
     public void render() {
-
         for(Unit u : units) {
             u.update();
         }
@@ -118,8 +109,8 @@ public class MainGame extends ApplicationAdapter {
     }
 
     @Override
-    public void dispose() {
-        batch.dispose();
-        image.dispose();
+    public void resize(int width, int height) {
+        System.out.println("Update");
+        viewport.update(width, height, true);
     }
 }

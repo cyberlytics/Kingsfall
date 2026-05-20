@@ -1,4 +1,4 @@
-package com.mygame.rts.entities;
+package site.kingsfall.entities;
 
 public class Unit {
     public boolean selected = false;
