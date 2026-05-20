@@ -39,7 +39,7 @@ public class MainGame extends ApplicationAdapter {
                 float worldY = Gdx.graphics.getHeight() - screenY;
 
                 if(button == Input.Buttons.LEFT) {
-                    // seleção (já está funcionando no drag ou clique)
+                    // Selection (already working on drag or click)
                     dragging = true;
                     dragStartX = screenX;
                     dragStartY = worldY;
@@ -47,7 +47,7 @@ public class MainGame extends ApplicationAdapter {
 
                 if(button == Input.Buttons.RIGHT) {
 
-                    // mover SOMENTE selecionadas
+                    // Move ONLY selected items
                     for(Unit u : units) {
                         if(u.selected) {
                             u.targetX = screenX;
@@ -107,7 +107,7 @@ public class MainGame extends ApplicationAdapter {
         for(Unit u : units) {
 
             if(u.selected) {
-                // desenha maior ou cor diferente (simples por enquanto)
+                // Draw larger or with a different color (simple for now)
                 shape.rect(u.x - 2, u.y - 2, 54, 54);
             }
 
