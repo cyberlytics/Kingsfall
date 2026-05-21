@@ -5,18 +5,21 @@ import site.kingsfall.entities.Castle;
 
 public class GoldSystem {
 
+    private float timer = 0f;
+    private float interval = 1f; // gera ouro a cada 1 segundo
+
+    public int goldPerTick = 10;
+
     public void update(Array<Castle> castles, float delta) {
 
-        for (Castle c : castles) {
+        timer += delta;
 
-            c.goldTimer += delta;
+        if (timer >= interval) {
 
-            if (c.goldTimer >= c.goldInterval) {
+            timer = 0f;
 
-                c.goldTimer = 0;
-
-                // get money
-                c.gold += 10;
+            for (Castle c : castles) {
+                c.gold += goldPerTick;
             }
         }
     }

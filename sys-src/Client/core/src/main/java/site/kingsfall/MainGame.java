@@ -1,116 +1,103 @@
 package site.kingsfall;
 
-import com.badlogic.gdx.*;
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.graphics.GL20;
-import com.badlogic.gdx.utils.viewport.*;
+import com.badlogic.gdx.utils.Array;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+
 import site.kingsfall.entities.Unit;
-
-import java.util.ArrayList;
-
-/** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
+import site.kingsfall.entities.Castle;
+import site.kingsfall.input.InputHandler;
+import site.kingsfall.systems.MovementSystem;
+import site.kingsfall.systems.SelectionSystem;
+import site.kingsfall.systems.GoldSystem;
 public class MainGame extends ApplicationAdapter {
+
     private ShapeRenderer shape;
-    private int dragStartX, dragStartY;
-    private boolean dragging = false;
-    private ArrayList<Unit> units = new ArrayList<>();
-    private Viewport viewport;
+    private SpriteBatch batch;
+    private BitmapFont font;
+
+    private Array<Unit> units;
+    private Array<Castle> castles;
+
+    private MovementSystem movementSystem;
+    private SelectionSystem selectionSystem;
+    private InputHandler inputHandler;
+    private GoldSystem goldSystem;
+
+    private float buttonX = 20;
+    private float buttonY = 80;
+    private float buttonW = 140;
+    private float buttonH = 40;
 
     @Override
     public void create() {
-        viewport = new FitViewport(640, 480);
+
         shape = new ShapeRenderer();
-        units.add(new Unit(100, 100));
-        units.add(new Unit(200, 100));
-        units.add(new Unit(300, 100));
-        Gdx.input.setInputProcessor(new InputAdapter() {
+        batch = new SpriteBatch();
+        font = new BitmapFont();
 
-            @Override
-            public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+        units = new Array<>();
+        castles = new Array<>();
+        goldSystem = new GoldSystem();
 
-                int worldY = Gdx.graphics.getHeight() - screenY;
+        movementSystem = new MovementSystem();
+        selectionSystem = new SelectionSystem();
 
-                if(button == Input.Buttons.LEFT) {
-                    // Selection (already working on drag or click)
-                    dragging = true;
-                    dragStartX = screenX;
-                    dragStartY = worldY;
-                }
+        castles.add(new Castle(400, 300, 1));
 
-                if(button == Input.Buttons.RIGHT) {
-
-                    // Move ONLY selected items
-                    for(Unit u : units) {
-                        if(u.selected) {
-                            u.targetX = screenX;
-                            u.targetY = worldY;
-                        }
-                    }
-                }
-
-                return true;
-            }
-            @Override
-            public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-
-                if(button == Input.Buttons.LEFT) {
-
-                    dragging = false;
-
-                    int endY = Gdx.graphics.getHeight() - screenY;
-
-                    int minX = Math.min(dragStartX, screenX);
-                    int maxX = Math.max(dragStartX, screenX);
-                    int minY = Math.min(dragStartY, endY);
-                    int maxY = Math.max(dragStartY, endY);
-
-
-                    for(Unit u : units) {
-                        u.selected = false;
-                    }
-
-                    for(Unit u : units) {
-                        if(u.x >= minX && u.x <= maxX &&
-                            u.y >= minY && u.y <= maxY) {
-
-                            u.selected = true;
-                        }
-                    }
-                }
-
-                return true;
-            }
-        });
+        inputHandler = new InputHandler(units, castles, selectionSystem);
+        Gdx.input.setInputProcessor(inputHandler);
     }
 
     @Override
     public void render() {
-        for(Unit u : units) {
-            u.update();
-        }
-        // clean display
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // draw on display
+        movementSystem.update(units);
+        goldSystem.update(castles, Gdx.graphics.getDeltaTime());
+
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(Gdx.gl.GL_COLOR_BUFFER_BIT);
+
         shape.begin(ShapeRenderer.ShapeType.Filled);
 
-        for(Unit u : units) {
+        shape.setColor(0, 0, 1, 1);
+        for (Castle c : castles) {
+            shape.rect(c.x, c.y, 80, 80);
+        }
 
-            if(u.selected) {
-                // Draw larger or with a different color (simple for now)
+        shape.setColor(0.2f, 0.2f, 0.2f, 1);
+        shape.rect(buttonX, buttonY, buttonW, buttonH);
+
+        shape.setColor(1, 1, 1, 1);
+        for (Unit u : units) {
+            if (u.selected) {
+                shape.setColor(0, 1, 0, 1);
                 shape.rect(u.x - 2, u.y - 2, 54, 54);
+                shape.setColor(1, 1, 1, 1);
             }
-
             shape.rect(u.x, u.y, 50, 50);
         }
 
         shape.end();
+
+        batch.begin();
+
+        Castle c = castles.first();
+
+        font.draw(batch, "Gold: " + c.gold, 20, 40);
+        font.draw(batch, "HP: " + c.hp, 20, 20);
+        font.draw(batch, "Buy Unit (50)", 25, 105);
+
+        batch.end();
     }
 
     @Override
-    public void resize(int width, int height) {
-        System.out.println("Update");
-        viewport.update(width, height, true);
+    public void dispose() {
+        shape.dispose();
+        batch.dispose();
+        font.dispose();
     }
 }

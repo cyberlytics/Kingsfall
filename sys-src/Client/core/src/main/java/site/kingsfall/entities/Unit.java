@@ -5,6 +5,7 @@ public class Unit {
     public float x, y;
     public float targetX, targetY;
     public float speed = 2;
+    public static final int COST = 50;
 
     public Unit(float x, float y) {
         this.x = x;

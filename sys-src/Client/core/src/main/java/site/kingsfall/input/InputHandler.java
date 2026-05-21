@@ -18,7 +18,6 @@ public class InputHandler extends InputAdapter {
     private float dragStartX;
     private float dragStartY;
 
-    // Button HUD
     private float buttonX = 20;
     private float buttonY = 80;
     private float buttonW = 140;
@@ -39,7 +38,6 @@ public class InputHandler extends InputAdapter {
         float worldY = Gdx.graphics.getHeight() - screenY;
 
         if (button == Input.Buttons.LEFT) {
-
             dragStartX = screenX;
             dragStartY = worldY;
         }
@@ -65,9 +63,9 @@ public class InputHandler extends InputAdapter {
         float endX = screenX;
         float endY = Gdx.graphics.getHeight() - screenY;
 
-        // =========================
-        // Button Click
-        // =========================
+        // ======================
+        // Button to buy
+        // ======================
         if (screenX >= buttonX && screenX <= buttonX + buttonW &&
             endY >= buttonY && endY <= buttonY + buttonH) {
 
@@ -88,9 +86,9 @@ public class InputHandler extends InputAdapter {
             return true;
         }
 
-        // =========================
+        // ======================
         // Selection
-        // =========================
+        // ======================
         if (selectionSystem.isClick(dragStartX, dragStartY, endX, endY)) {
 
             selectionSystem.selectClick(units, endX, endY);
