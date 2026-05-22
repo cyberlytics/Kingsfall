@@ -1,6 +1,5 @@
 package site.kingsfall.ui;
 
-import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
@@ -18,26 +17,26 @@ public class LoginScreen extends ScreenAdapter {
     private Main game;
     private Viewport viewport;
     private Stage stage;
-    private Skin skin;
 
     public LoginScreen(Main game) {
         this.game = game;
     }
 
     @Override
-    public void create() {
+    public void show() {
         viewport = new FitViewport(Main.WIDTH, Main.HEIGHT);
         stage = new Stage(viewport);
         Gdx.input.setInputProcessor(stage);
 
-        skin = new Skin(Gdx.files.internal("skin\\uiskin.json"));
-
-        TextButton btn = new TextButton("Start Game", skin);
-        btn.setBounds(300, 200, 200, 60);
+        int width = 300;
+        int height = 90;
+        TextButton btn = new TextButton("Start Game", game.getSkin());
+        btn.setSize(width, height);
+        btn.setPosition((float) (viewport.getScreenWidth() - width) / 2 , (float) (viewport.getScreenHeight() - height) / 2);
         btn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new MainGame());
+                game.setScreen(new MainGame(game));
             }
         });
 
@@ -45,7 +44,7 @@ public class LoginScreen extends ScreenAdapter {
     }
 
     @Override
-    public void render() {
+    public void render(float delta) {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         stage.act();
@@ -60,6 +59,5 @@ public class LoginScreen extends ScreenAdapter {
     @Override
     public void dispose() {
         stage.dispose();
-        skin.dispose();
     }
 }

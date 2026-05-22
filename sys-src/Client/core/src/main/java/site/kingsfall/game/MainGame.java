@@ -1,13 +1,21 @@
 package site.kingsfall.game;
 
-import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import site.kingsfall.Main;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.entities.Castle;
 import site.kingsfall.input.InputHandler;
@@ -16,7 +24,9 @@ import site.kingsfall.systems.SelectionSystem;
 import site.kingsfall.systems.GoldSystem;
 
 public class MainGame extends ScreenAdapter {
-
+    private Main game;
+    private Viewport viewport;
+    private Stage stage;
     private ShapeRenderer shape;
     private SpriteBatch batch;
     private BitmapFont font;
@@ -29,14 +39,13 @@ public class MainGame extends ScreenAdapter {
     private InputHandler inputHandler;
     private GoldSystem goldSystem;
 
-    private float buttonX = 20;
-    private float buttonY = 80;
-    private float buttonW = 140;
-    private float buttonH = 40;
+    public MainGame(Main game) {
+        this.game = game;
+    }
 
-    @Override
-    public void create() {
-
+    public void show() {
+        viewport = new FitViewport(Main.WIDTH, Main.HEIGHT);
+        stage = new Stage(viewport);
         shape = new ShapeRenderer();
         batch = new SpriteBatch();
         font = new BitmapFont();
@@ -51,17 +60,48 @@ public class MainGame extends ScreenAdapter {
         castles.add(new Castle(400, 300, 1));
 
         inputHandler = new InputHandler(units, castles, selectionSystem);
-        Gdx.input.setInputProcessor(inputHandler);
+
+        InputMultiplexer multiInput = new InputMultiplexer(stage, inputHandler);
+        Gdx.input.setInputProcessor(multiInput);
+
+        TextButton buyUnitBtn = new TextButton("Buy Unit - 50$", game.getSkin());
+        buyUnitBtn.setBounds(20, 70, 120, 40);
+        buyUnitBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                Castle c = castles.first();
+
+                if (c.gold >= Unit.COST) {
+
+                    c.gold -= Unit.COST;
+
+                    Unit u = new Unit(c.x, c.y);
+
+                    u.targetX = c.x;
+                    u.targetY = c.y;
+
+                    units.add(u);
+                }
+            }
+        });
+        stage.addActor(buyUnitBtn);
     }
 
     @Override
-    public void render() {
+    public void resize(int width, int height) {
+        viewport.update(width, height);
+    }
+
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClearColor(0, 0, 0, 1);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         movementSystem.update(units);
         goldSystem.update(castles, Gdx.graphics.getDeltaTime());
 
-        Gdx.gl.glClearColor(0, 0, 0, 1);
-        Gdx.gl.glClear(Gdx.gl.GL_COLOR_BUFFER_BIT);
+        stage.act();
+        stage.draw();
 
         shape.begin(ShapeRenderer.ShapeType.Filled);
 
@@ -69,9 +109,6 @@ public class MainGame extends ScreenAdapter {
         for (Castle c : castles) {
             shape.rect(c.x, c.y, 80, 80);
         }
-
-        shape.setColor(0.2f, 0.2f, 0.2f, 1);
-        shape.rect(buttonX, buttonY, buttonW, buttonH);
 
         shape.setColor(1, 1, 1, 1);
         for (Unit u : units) {
@@ -91,7 +128,6 @@ public class MainGame extends ScreenAdapter {
 
         font.draw(batch, "Gold: " + c.gold, 20, 40);
         font.draw(batch, "HP: " + c.hp, 20, 20);
-        font.draw(batch, "Buy Unit (50)", 25, 105);
 
         batch.end();
     }
@@ -101,5 +137,6 @@ public class MainGame extends ScreenAdapter {
         shape.dispose();
         batch.dispose();
         font.dispose();
+        stage.dispose();
     }
 }

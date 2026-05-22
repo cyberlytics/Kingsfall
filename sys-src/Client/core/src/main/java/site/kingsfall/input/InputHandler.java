@@ -64,29 +64,6 @@ public class InputHandler extends InputAdapter {
         float endY = Gdx.graphics.getHeight() - screenY;
 
         // ======================
-        // Button to buy
-        // ======================
-        if (screenX >= buttonX && screenX <= buttonX + buttonW &&
-            endY >= buttonY && endY <= buttonY + buttonH) {
-
-            Castle c = castles.first();
-
-            if (c.gold >= Unit.COST) {
-
-                c.gold -= Unit.COST;
-
-                Unit u = new Unit(c.x, c.y);
-
-                u.targetX = c.x;
-                u.targetY = c.y;
-
-                units.add(u);
-            }
-
-            return true;
-        }
-
-        // ======================
         // Selection
         // ======================
         if (selectionSystem.isClick(dragStartX, dragStartY, endX, endY)) {

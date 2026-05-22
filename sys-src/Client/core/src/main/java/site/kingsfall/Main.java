@@ -16,10 +16,18 @@ import site.kingsfall.ui.LoginScreen;
  * Login Page
  */
 public class Main extends Game {
-    public static final int WIDTH = 800, HEIGHT = 450;
+    public static final int WIDTH = 1200, HEIGHT = 675;
+
+    private Skin skin;
 
     @Override
     public void create() {
+        skin = new Skin(Gdx.files.internal("skin\\uiskin.json"));
+
         setScreen(new LoginScreen(this));
+    }
+
+    public Skin getSkin() {
+        return skin;
     }
 }
