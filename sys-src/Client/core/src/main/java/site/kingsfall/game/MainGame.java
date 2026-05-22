@@ -1,7 +1,8 @@
-package site.kingsfall;
+package site.kingsfall.game;
 
 import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.utils.Array;
@@ -13,7 +14,8 @@ import site.kingsfall.input.InputHandler;
 import site.kingsfall.systems.MovementSystem;
 import site.kingsfall.systems.SelectionSystem;
 import site.kingsfall.systems.GoldSystem;
-public class MainGame extends ApplicationAdapter {
+
+public class MainGame extends ScreenAdapter {
 
     private ShapeRenderer shape;
     private SpriteBatch batch;
