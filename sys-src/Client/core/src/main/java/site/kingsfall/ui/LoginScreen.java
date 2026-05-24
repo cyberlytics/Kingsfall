@@ -5,8 +5,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -14,12 +13,12 @@ import site.kingsfall.Main;
 import site.kingsfall.game.MainGame;
 
 public class LoginScreen extends ScreenAdapter {
-    private Main game;
+    private Main main;
     private Viewport viewport;
     private Stage stage;
 
-    public LoginScreen(Main game) {
-        this.game = game;
+    public LoginScreen(Main main) {
+        this.main = main;
     }
 
     @Override
@@ -29,18 +28,45 @@ public class LoginScreen extends ScreenAdapter {
         Gdx.input.setInputProcessor(stage);
 
         int width = 300;
-        int height = 90;
-        TextButton btn = new TextButton("Start Game", game.getSkin());
-        btn.setSize(width, height);
-        btn.setPosition((float) (viewport.getScreenWidth() - width) / 2 , (float) (viewport.getScreenHeight() - height) / 2);
-        btn.addListener(new ClickListener() {
+        int height = 75;
+        int pad = 30;
+
+        Table group = new Table();
+
+        TextButton guestBtn = new TextButton("Play as Guest", main.getSkin());
+        guestBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                game.setScreen(new MainGame(game));
+                main.setScreen(new MainGame(main));
             }
         });
+        group.add(guestBtn).size(width, height).pad(pad).row();
 
-        stage.addActor(btn);
+        // --------------
+        // Login
+        // --------------
+
+        TextField nameInp = new TextField("", main.getSkin());
+        group.add(nameInp).size(width, 50).padTop(pad).row();
+
+        TextField pwInp = new TextField("", main.getSkin());
+        pwInp.setPasswordMode(true);
+        pwInp.setPasswordCharacter('*');
+        group.add(pwInp).size(width, 50).padTop(pad).row();
+
+        TextButton loginBtn = new TextButton("Login", main.getSkin());
+        loginBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                // TODO Login
+            }
+        });
+        group.add(loginBtn).size(width, height).pad(pad).row();
+
+
+        group.setFillParent(true);
+        group.center();
+        stage.addActor(group);
     }
 
     @Override

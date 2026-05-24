@@ -8,6 +8,8 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
@@ -24,7 +26,7 @@ import site.kingsfall.systems.SelectionSystem;
 import site.kingsfall.systems.GoldSystem;
 
 public class MainGame extends ScreenAdapter {
-    private Main game;
+    private final Main main;
     private Viewport viewport;
     private Stage stage;
     private ShapeRenderer shape;
@@ -39,8 +41,8 @@ public class MainGame extends ScreenAdapter {
     private InputHandler inputHandler;
     private GoldSystem goldSystem;
 
-    public MainGame(Main game) {
-        this.game = game;
+    public MainGame(Main main) {
+        this.main = main;
     }
 
     public void show() {
@@ -52,7 +54,7 @@ public class MainGame extends ScreenAdapter {
 
         units = new Array<>();
         castles = new Array<>();
-        goldSystem = new GoldSystem();
+        goldSystem = new GoldSystem(main);
 
         movementSystem = new MovementSystem();
         selectionSystem = new SelectionSystem();
@@ -64,17 +66,23 @@ public class MainGame extends ScreenAdapter {
         InputMultiplexer multiInput = new InputMultiplexer(stage, inputHandler);
         Gdx.input.setInputProcessor(multiInput);
 
-        TextButton buyUnitBtn = new TextButton("Buy Unit - 50$", game.getSkin());
+        Table group = new Table();
+        group.setSize(viewport.getScreenWidth(), Math.round(0.1 * viewport.getScreenHeight()));
+
+
+        // --------------
+        // UI
+        // --------------
+
+        // Buy Units
+        TextButton buyUnitBtn = new TextButton(String.format("Buy Unit - %s$", Unit.COST), main.getSkin());
         buyUnitBtn.setBounds(20, 70, 120, 40);
         buyUnitBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 Castle c = castles.first();
 
-                if (c.gold >= Unit.COST) {
-
-                    c.gold -= Unit.COST;
-
+                if (goldSystem.requestPurchase(Unit.COST)) {
                     Unit u = new Unit(c.x, c.y);
 
                     u.targetX = c.x;
@@ -84,7 +92,29 @@ public class MainGame extends ScreenAdapter {
                 }
             }
         });
-        stage.addActor(buyUnitBtn);
+        group.add(buyUnitBtn);
+
+        // Divider
+        group.add().grow();
+
+        // Gold
+        Label goldLab = new Label("0 $", main.getSkin());
+        goldSystem.addGoldListener(new GoldSystem.GoldI() {
+            @Override
+            public void onGoldUpdate(int gold) {
+                goldLab.setText(gold + " $");
+            }
+        });
+        group.add(goldLab);
+
+        // Health Label
+        Label healthLab = new Label("Health: 100", main.getSkin());
+        group.add(healthLab).padLeft(50);
+
+
+        stage.addActor(group);
+
+
     }
 
     @Override
@@ -98,7 +128,7 @@ public class MainGame extends ScreenAdapter {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         movementSystem.update(units);
-        goldSystem.update(castles, Gdx.graphics.getDeltaTime());
+        goldSystem.update(Gdx.graphics.getDeltaTime());
 
         stage.act();
         stage.draw();
@@ -121,15 +151,6 @@ public class MainGame extends ScreenAdapter {
         }
 
         shape.end();
-
-        batch.begin();
-
-        Castle c = castles.first();
-
-        font.draw(batch, "Gold: " + c.gold, 20, 40);
-        font.draw(batch, "HP: " + c.hp, 20, 20);
-
-        batch.end();
     }
 
     @Override
