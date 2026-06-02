@@ -9,11 +9,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import org.json.JSONObject;
 import site.kingsfall.Main;
-import site.kingsfall.game.MainGame;
 
 public class LoginScreen extends ScreenAdapter {
-    private Main main;
+    private final Main main;
     private Viewport viewport;
     private Stage stage;
 
@@ -33,11 +33,11 @@ public class LoginScreen extends ScreenAdapter {
 
         Table group = new Table();
 
-        TextButton guestBtn = new TextButton("Play as Guest", main.getSkin());
+        TextButton guestBtn = new TextButton("Direct Start (Debug)", main.getSkin());
         guestBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                main.setScreen(new MainGame(main));
+                main.messageReceived(new JSONObject(String.format("{'startTime': %s, 'players': 6, 'id': 0}", System.currentTimeMillis())));
             }
         });
         group.add(guestBtn).size(width, height).pad(pad).row();

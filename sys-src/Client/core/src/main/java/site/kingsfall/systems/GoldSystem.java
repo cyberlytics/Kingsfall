@@ -2,6 +2,7 @@ package site.kingsfall.systems;
 
 import org.json.JSONObject;
 import site.kingsfall.Main;
+import site.kingsfall.network.Networkmanager;
 
 import java.util.ArrayList;
 
@@ -9,19 +10,26 @@ import java.util.ArrayList;
  * Manages Players Gold
  * Get automatically gold
  */
-public class GoldSystem {
+public class GoldSystem implements Networkmanager.MessageI {
+    private static final String ACTION = "gold";
     private final Main main;
-    private static final float interval = 1;    // in seconds
-    private int goldPerTick = 10;
 
-    private int gold = 0;
-    private float timer = 0;
+    private final int player;
+    private final int[] gold;
 
-    private ArrayList<GoldI> listeners = new ArrayList<>();
+    private final ArrayList<GoldI> listeners = new ArrayList<>();
 
 
     public GoldSystem(Main main) {
         this.main = main;
+        player = main.getGame().getPlayerID();
+        gold = new int[main.getGame().getPlayers()];
+
+        main.getNetworkmanager().registerReceiver(ACTION, this);
+
+
+        // TODO Delete
+        changeGold(1000, false);
     }
 
     public void addGoldListener(GoldI listener) {
@@ -30,20 +38,22 @@ public class GoldSystem {
 
     /**
      * Changes the amount of gold<br>
-     * Sending Update to Server
      * @param difference positive for adding gold - negative for subtracting gold
+     * @param notifyServer whether an update is sent to the server
      */
-    public void changeGold(int difference) {
-        gold += difference;
+    public void changeGold(int difference, boolean notifyServer) {
+        gold[player] += difference;
 
         for(GoldI listener : listeners) {
-            listener.onGoldUpdate(gold);
+            listener.onGoldUpdate(gold[player]);
         }
 
-        JSONObject jsonObject = new JSONObject();
-        jsonObject.put("type", "gold");
-        jsonObject.put("amount", gold);
-        main.getNetworkmanager().sendMsg(jsonObject);
+        if (notifyServer) {
+            JSONObject jsonObject = new JSONObject();
+            jsonObject.put("action", ACTION);
+            jsonObject.put("amount", difference);
+            main.getNetworkmanager().sendMsg(jsonObject);
+        }
     }
 
 
@@ -54,25 +64,36 @@ public class GoldSystem {
      * @return whether the purchase was successful
      */
     public boolean requestPurchase(int amount) {
-        if (amount <= gold) {
-            changeGold(-amount);
+        if (amount <= gold[player]) {
+            changeGold(-amount, true);
             return true;
         } else {
             return false;
         }
     }
 
+    public int getGold() {
+        return gold[player];
+    }
 
-    /**
-     * Called by Render Loop
-     * @param delta Delta time of render loop
-     */
-    public void update(float delta) {
-        timer += delta;
+    public int getGold(int id) {
+        return gold[id];
+    }
 
-        if (timer >= interval) {
-            timer -= interval;
-            changeGold(goldPerTick);
+
+    @Override
+    public void messageReceived(JSONObject msg) {
+        switch (msg.getString("type")) {
+            case "all":
+                String[] amounts = msg.getString("changes").split(",");
+                for (int i = 0; i < amounts.length; i++) {
+                    gold[i] += Integer.parseInt(amounts[i]);
+                }
+            case "one":
+                int player = msg.getInt("player");
+                if (player != this.player) {
+                    gold[player] -= msg.getInt("amount");
+                }
         }
     }
 

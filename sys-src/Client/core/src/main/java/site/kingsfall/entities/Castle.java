@@ -8,7 +8,7 @@ public class Castle {
 
     public int hp = 500;
 
-    public int gold = 100;
+    public int gold = 0;
 
     public Castle(float x, float y, int team) {
         this.x = x;

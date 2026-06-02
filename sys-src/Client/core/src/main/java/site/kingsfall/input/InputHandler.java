@@ -3,33 +3,19 @@ package site.kingsfall.input;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
-import com.badlogic.gdx.utils.Array;
 
 import site.kingsfall.entities.Unit;
-import site.kingsfall.entities.Castle;
-import site.kingsfall.systems.SelectionSystem;
+import site.kingsfall.game.MainGame;
 
 public class InputHandler extends InputAdapter {
 
-    private Array<Unit> units;
-    private Array<Castle> castles;
-    private SelectionSystem selectionSystem;
+    private final MainGame game;
 
     private float dragStartX;
     private float dragStartY;
 
-    private float buttonX = 20;
-    private float buttonY = 80;
-    private float buttonW = 140;
-    private float buttonH = 40;
-
-    public InputHandler(Array<Unit> units,
-                        Array<Castle> castles,
-                        SelectionSystem selectionSystem) {
-
-        this.units = units;
-        this.castles = castles;
-        this.selectionSystem = selectionSystem;
+    public InputHandler(MainGame game) {
+        this.game = game;
     }
 
     @Override
@@ -44,7 +30,7 @@ public class InputHandler extends InputAdapter {
 
         if (button == Input.Buttons.RIGHT) {
 
-            for (Unit u : units) {
+            for (Unit u : game.getUnits()) {
                 if (u.selected) {
                     u.targetX = screenX;
                     u.targetY = worldY;
@@ -66,13 +52,13 @@ public class InputHandler extends InputAdapter {
         // ======================
         // Selection
         // ======================
-        if (selectionSystem.isClick(dragStartX, dragStartY, endX, endY)) {
+        if (game.getSelectionSystem().isClick(dragStartX, dragStartY, endX, endY)) {
 
-            selectionSystem.selectClick(units, endX, endY);
+            game.getSelectionSystem().selectClick(game.getUnits(), endX, endY);
 
         } else {
 
-            selectionSystem.selectBox(units,
+            game.getSelectionSystem().selectBox(game.getUnits(),
                 dragStartX, dragStartY,
                 endX, endY);
         }
