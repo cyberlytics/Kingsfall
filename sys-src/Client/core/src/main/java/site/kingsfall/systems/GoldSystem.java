@@ -7,8 +7,8 @@ import site.kingsfall.network.Networkmanager;
 import java.util.ArrayList;
 
 /**
- * Manages Players Gold
- * Get automatically gold
+ * Manages players' gold.
+ * Automatically handles gold accumulation and updates.
  */
 public class GoldSystem implements Networkmanager.MessageI {
     private static final String ACTION = "gold";
@@ -16,19 +16,20 @@ public class GoldSystem implements Networkmanager.MessageI {
 
     private final int player;
     private final int[] gold;
+    private final int playerCount;
 
     private final ArrayList<GoldI> listeners = new ArrayList<>();
 
-
-    public GoldSystem(Main main) {
+    public GoldSystem(Main main, int player, int playerCount) {
         this.main = main;
-        player = main.getGame().getPlayerID();
-        gold = new int[main.getGame().getPlayers()];
+        this.player = player;
+        this.playerCount = playerCount;
+
+        gold = new int[playerCount];
 
         main.getNetworkmanager().registerReceiver(ACTION, this);
 
-
-        // TODO Delete
+        // TODO: Remove — DEBUG ONLY
         changeGold(1000, false);
     }
 
@@ -37,14 +38,15 @@ public class GoldSystem implements Networkmanager.MessageI {
     }
 
     /**
-     * Changes the amount of gold<br>
-     * @param difference positive for adding gold - negative for subtracting gold
-     * @param notifyServer whether an update is sent to the server
+     * Changes the amount of gold.
+     *
+     * @param difference positive to add gold, negative to subtract gold
+     * @param notifyServer whether an update should be sent to the server
      */
     public void changeGold(int difference, boolean notifyServer) {
         gold[player] += difference;
 
-        for(GoldI listener : listeners) {
+        for (GoldI listener : listeners) {
             listener.onGoldUpdate(gold[player]);
         }
 
@@ -56,12 +58,12 @@ public class GoldSystem implements Networkmanager.MessageI {
         }
     }
 
-
     /**
-     * Checks if the user has enough gold<br>
-     * <b>Important</b>: Changes users gold and sends update to server if user has enough money
-     * @param amount Amount of gold
-     * @return whether the purchase was successful
+     * Checks if the user has enough gold.
+     * <b>Important:</b> Deducts gold and sends an update to the server if the purchase is successful.
+     *
+     * @param amount amount of gold required
+     * @return true if the purchase was successful
      */
     public boolean requestPurchase(int amount) {
         if (amount <= gold[player]) {
@@ -80,7 +82,6 @@ public class GoldSystem implements Networkmanager.MessageI {
         return gold[id];
     }
 
-
     @Override
     public void messageReceived(JSONObject msg) {
         switch (msg.getString("type")) {
@@ -89,16 +90,28 @@ public class GoldSystem implements Networkmanager.MessageI {
                 for (int i = 0; i < amounts.length; i++) {
                     gold[i] += Integer.parseInt(amounts[i]);
                 }
+
             case "one":
                 int player = msg.getInt("player");
                 if (player != this.player) {
                     gold[player] -= msg.getInt("amount");
                 }
+                break;
         }
     }
 
-
     public interface GoldI {
         void onGoldUpdate(int gold);
+    }
+
+    // TODO: Remove — used only for bot testing
+    public void addGold(int playerId, int amount) {
+        gold[playerId] += amount;
+
+        if (playerId == this.player) {
+            for (GoldI listener : listeners) {
+                listener.onGoldUpdate(gold[playerId]);
+            }
+        }
     }
 }

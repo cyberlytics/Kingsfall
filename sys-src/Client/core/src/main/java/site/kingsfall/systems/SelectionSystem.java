@@ -13,11 +13,16 @@ public class SelectionSystem {
         return dx < 5 && dy < 5;
     }
 
-    public void selectClick(Array<Unit> units, float x, float y) {
+    // CLICK SELECTION
+    public void selectClick(Array<Unit> units,
+                            float x, float y,
+                            int localTeam) {
 
         for (Unit u : units) u.selected = false;
 
         for (Unit u : units) {
+
+            if (u.team != localTeam) continue;
 
             if (x >= u.x && x <= u.x + 50 &&
                 y >= u.y && y <= u.y + 50) {
@@ -28,9 +33,11 @@ public class SelectionSystem {
         }
     }
 
+    // BOX SELECTION
     public void selectBox(Array<Unit> units,
                           float startX, float startY,
-                          float endX, float endY) {
+                          float endX, float endY,
+                          int localTeam) {
 
         for (Unit u : units) u.selected = false;
 
@@ -40,6 +47,8 @@ public class SelectionSystem {
         float maxY = Math.max(startY, endY);
 
         for (Unit u : units) {
+
+            if (u.team != localTeam) continue;
 
             if (u.x >= minX && u.x <= maxX &&
                 u.y >= minY && u.y <= maxY) {

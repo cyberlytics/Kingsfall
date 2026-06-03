@@ -22,9 +22,7 @@ import site.kingsfall.Main;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.entities.Castle;
 import site.kingsfall.input.InputHandler;
-import site.kingsfall.systems.MovementSystem;
-import site.kingsfall.systems.SelectionSystem;
-import site.kingsfall.systems.GoldSystem;
+import site.kingsfall.systems.*;
 
 public class MainGame extends ScreenAdapter {
     private final Main main;
@@ -38,6 +36,7 @@ public class MainGame extends ScreenAdapter {
     private MovementSystem movementSystem;
     private SelectionSystem selectionSystem;
     private GoldSystem goldSystem;
+    private CombatSystem combatSystem;
 
     private Viewport viewport;
     private Stage stage;
@@ -46,12 +45,17 @@ public class MainGame extends ScreenAdapter {
     private BitmapFont font;
     private Label timerLab;
 
+    private AISystem aiSystem;
+    private boolean[] isBot;
+    private int localteam;
 
-    public MainGame(Main main, JSONObject startMsg) {
+
+    public MainGame(Main main, JSONObject startMsg, int localteam) {
         this.main = main;
         this.playerID = startMsg.getInt("id");
-        this.players = startMsg.getInt("players");
+        this.players = main.getConfig().getTotalPlayers();
         this.startTime = startMsg.getLong("startTime");
+        this.localteam = localteam;
     }
 
     public void show() {
@@ -63,22 +67,30 @@ public class MainGame extends ScreenAdapter {
 
         units = new Array<>();
         castles = new Array<>();
-        goldSystem = new GoldSystem(main);
 
+        goldSystem = new GoldSystem(main, localteam, main.getConfig().getTotalPlayers());
         movementSystem = new MovementSystem();
         selectionSystem = new SelectionSystem();
+        combatSystem = new CombatSystem();
 
-        // Create Castles
-        int x = viewport.getScreenWidth() / 2;
-        int y = viewport.getScreenHeight() / 2;
-        int radius = 200;
+        //bot system
+        aiSystem = new AISystem();
+
+        isBot = new boolean[players];
 
         for (int i = 0; i < players; i++) {
-            double angle = i * 2 * Math.PI / players;
-            int dx = Math.toIntExact(Math.round(Math.cos(angle) * radius));
-            int dy = Math.toIntExact(Math.round(Math.sin(angle) * radius));
+            isBot[i] = i >= main.getConfig().getHumanPlayers();
+        }
 
-            castles.add(new Castle(x + dx, y + dy, i));
+        // Create Castles
+
+        castles = MapSystem.createDebug5PlayerMap(
+            (int) viewport.getWorldWidth(),
+            (int) viewport.getWorldHeight());
+
+        //TODO remove-- just to test the gold for bots
+        for (Castle c : castles) {
+            goldSystem.addGold(c.team, 500);
         }
 
 
@@ -104,6 +116,8 @@ public class MainGame extends ScreenAdapter {
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
         movementSystem.update(units);
+        aiSystem.update(delta, castles, units, goldSystem, isBot, players);
+        combatSystem.update(units);
 
         stage.act();
         stage.draw();
@@ -114,7 +128,6 @@ public class MainGame extends ScreenAdapter {
         for (Castle c : castles) {
             shape.rect(c.x, c.y, 80, 80);
         }
-
         shape.setColor(1, 1, 1, 1);
         for (Unit u : units) {
             if (u.selected) {
@@ -148,6 +161,10 @@ public class MainGame extends ScreenAdapter {
     // Getter
     public int getPlayerID() {
         return playerID;
+    }
+
+    public int getLocalTeam() {
+        return localteam;
     }
 
     public int getPlayers() {
@@ -211,10 +228,12 @@ public class MainGame extends ScreenAdapter {
         buyUnitBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                Castle c = castles.first();
+
+                // TODO team==index of castle but if mapsystem change... go to break
+                Castle c = CastleSystem.getCastleByTeam(castles, localteam);
 
                 if (goldSystem.requestPurchase(Unit.COST)) {
-                    Unit u = new Unit(c.x, c.y);
+                    Unit u = new Unit(c.x, c.y,c.team);
 
                     u.targetX = c.x;
                     u.targetY = c.y;

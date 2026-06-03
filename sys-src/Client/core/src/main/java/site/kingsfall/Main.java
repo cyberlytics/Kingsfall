@@ -7,6 +7,7 @@ import org.json.JSONObject;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
 import site.kingsfall.ui.LoginScreen;
+import site.kingsfall.GameConfig;
 
 /**
  * Login Page
@@ -17,6 +18,7 @@ public class Main extends Game implements Networkmanager.MessageI {
     private Networkmanager networkmanager;
     private MainGame game;
     private Skin skin;
+    private GameConfig config;
 
     @Override
     public void create() {
@@ -39,11 +41,21 @@ public class Main extends Game implements Networkmanager.MessageI {
      */
     @Override
     public void messageReceived(JSONObject msg) {
-        game = new MainGame(this, msg);
+
+        int players = msg.getInt("players");
+
+        config = new GameConfig(players, 1);
+
+        int playerID = msg.getInt("id");
+
+        // TEMPORARY (no server)
+        int localteam = playerID;
+
+        game = new MainGame(this, msg, localteam);
         setScreen(game);
     }
 
-    public MainGame getGame() {
-        return game;
+    public GameConfig getConfig() {
+        return config;
     }
 }
