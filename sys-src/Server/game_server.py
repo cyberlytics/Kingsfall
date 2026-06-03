@@ -39,16 +39,19 @@ class Game_Server:
             self.handle_disconnect(user)
 
     async def process_action(self, user, action, data: dict):
+        logged_in = user.logged_in
         if action == "login":
             logged_in, message = self.db_handler.login(data.get("username"), data.get("password"))
+            user.logged_in = logged_in
+            await user.send_message(message)
+        
         elif action == "register":
             registered, message = self.db_handler.register(data)
             logged_in = registered
+            user.logged_in = logged_in
+            await user.send_message(message)
         
-        user.logged_in = logged_in
-        await user.send_message(message)
-
-        if action == "start_game" and user.logged_in:
+        elif action == "start_game" and user.logged_in:
             self.users_in_lobby.add(user)
 
             if len(self.users_in_lobby) >= 5:
@@ -64,14 +67,16 @@ class Game_Server:
                 
                 self.games[game_id] = game
                 asyncio.create_task(game.game_loop())
-
+        
         elif action == "shop" and user.logged_in:
             shop_handler = Shop()
             message = shop_handler.execute(data)
             await user.send_message(message)
 
         else:
-            await user.send_message({"error": "unknown action"})
+            message = {"error": "unknown action or not logged in"}
+            await user.send_message(message)
+
 
     def handle_disconnect(self, user):
         self.user_set.discard(user)
