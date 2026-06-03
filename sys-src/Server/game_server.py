@@ -3,8 +3,7 @@ import json
 import websockets
 from user import User
 from game import Game
-from login import Login
-from register import Register
+from dbhandler import DBHandler
 from shop import Shop
 
 class Game_Server:
@@ -12,7 +11,8 @@ class Game_Server:
     def __init__(self):
         self.user_set = set()  
         self.users_in_lobby = set()  
-        self.games = {}  
+        self.games = {}
+        self.db_handler = DBHandler()  
 
     async def handler(self, websocket):
         user = User(websocket)
@@ -38,20 +38,17 @@ class Game_Server:
         finally:
             self.handle_disconnect(user)
 
-    async def process_action(self, user, action, data):
+    async def process_action(self, user, action, data: dict):
         if action == "login":
-            login_handler = Login()
-            logged_in, message = login_handler.execute(data)
-            user.logged_in = logged_in
-            await user.send_message(message)
-
+            logged_in, message = self.db_handler.login(data.get("username"), data.get("password"))
         elif action == "register":
-            register_handler = Register()
-            registered, message = register_handler.execute(data)
-            user.logged_in = registered
-            await user.send_message(message)
+            registered, message = self.db_handler.register(data)
+            logged_in = registered
+        
+        user.logged_in = logged_in
+        await user.send_message(message)
 
-        elif action == "start_game" and user.logged_in:
+        if action == "start_game" and user.logged_in:
             self.users_in_lobby.add(user)
 
             if len(self.users_in_lobby) >= 5:
