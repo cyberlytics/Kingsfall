@@ -90,6 +90,7 @@ public class GoldSystem implements Networkmanager.MessageI {
                 for (int i = 0; i < amounts.length; i++) {
                     gold[i] += Integer.parseInt(amounts[i]);
                 }
+                break;
 
             case "one":
                 int player = msg.getInt("player");
@@ -104,7 +105,7 @@ public class GoldSystem implements Networkmanager.MessageI {
         void onGoldUpdate(int gold);
     }
 
-    // TODO: Remove — used only for bot testing
+    // TODO: Remove — used only for bot testing -- DEBUG ONLY
     public void addGold(int playerId, int amount) {
         gold[playerId] += amount;
 

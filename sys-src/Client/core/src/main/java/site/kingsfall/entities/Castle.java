@@ -6,7 +6,7 @@ public class Castle {
 
     public int team;
 
-    public int hp = 500;
+    public int hp = 1000;
 
     public int gold = 0;
 

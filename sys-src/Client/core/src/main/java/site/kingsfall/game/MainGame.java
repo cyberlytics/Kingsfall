@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -18,6 +19,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import org.json.JSONObject;
+import site.kingsfall.Assetes.Assets;
 import site.kingsfall.Main;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.entities.Castle;
@@ -37,6 +39,8 @@ public class MainGame extends ScreenAdapter {
     private SelectionSystem selectionSystem;
     private GoldSystem goldSystem;
     private CombatSystem combatSystem;
+    private CastleSystem castleSystem;
+    private GameRulesSystem gameRulesSystem;
 
     private Viewport viewport;
     private Stage stage;
@@ -45,9 +49,12 @@ public class MainGame extends ScreenAdapter {
     private BitmapFont font;
     private Label timerLab;
 
-    private AISystem aiSystem;
     private boolean[] isBot;
     private int localteam;
+
+    //keys for gamerules
+    private boolean gameFinished = false;
+    private int winnerTeam = -1;
 
 
     public MainGame(Main main, JSONObject startMsg, int localteam) {
@@ -72,15 +79,8 @@ public class MainGame extends ScreenAdapter {
         movementSystem = new MovementSystem();
         selectionSystem = new SelectionSystem();
         combatSystem = new CombatSystem();
-
-        //bot system
-        aiSystem = new AISystem();
-
-        isBot = new boolean[players];
-
-        for (int i = 0; i < players; i++) {
-            isBot[i] = i >= main.getConfig().getHumanPlayers();
-        }
+        castleSystem = new CastleSystem();
+        gameRulesSystem = new GameRulesSystem();
 
         // Create Castles
 
@@ -115,37 +115,87 @@ public class MainGame extends ScreenAdapter {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        movementSystem.update(units);
-        aiSystem.update(delta, castles, units, goldSystem, isBot, players);
-        combatSystem.update(units);
+        // -----------------------------
+        // UPDATE
+        // -----------------------------
+        if (!gameFinished) {
 
+            movementSystem.update(units);
+            combatSystem.update(units, castles);
+            castleSystem.update(castles);
+            gameRulesSystem.update(castles);
+
+            if (gameRulesSystem.isFinished()) {
+                gameFinished = true;
+                winnerTeam = gameRulesSystem.getWinnerTeam();
+            }
+        }
+
+        // -----------------------------
+        // UI
+        // -----------------------------
         stage.act();
         stage.draw();
 
-        shape.begin(ShapeRenderer.ShapeType.Filled);
+        // -----------------------------
+        // WORLD RENDER
+        // -----------------------------
+        batch.begin();
 
-        shape.setColor(0, 0, 1, 1);
+        // CASTLES
         for (Castle c : castles) {
-            shape.rect(c.x, c.y, 80, 80);
+            batch.draw(Assets.castle, c.x, c.y, 80, 80
+            );
         }
-        shape.setColor(1, 1, 1, 1);
+
+        // UNITS
         for (Unit u : units) {
+
+            Texture tex = Assets.getUnitTexture(u);
+
+            batch.draw(tex, u.x-25, u.y-25, 50, 50
+            );
+        }
+
+        batch.end();
+
+        // -----------------------------
+        // DEBUG OVERLAY (Selection)
+        // -----------------------------
+        shape.begin(ShapeRenderer.ShapeType.Line);
+
+        for (Unit u : units) {
+
             if (u.selected) {
-                shape.setColor(0, 1, 0, 1);
-                shape.rect(u.x - 2, u.y - 2, 54, 54);
-                shape.setColor(1, 1, 1, 1);
+                shape.setColor(0, 1, 0, 0.5f);
+                shape.rect(u.x - 26, u.y - 26, 50,50);
             }
-            shape.rect(u.x, u.y, 50, 50);
         }
 
         shape.end();
 
-
-        // Update Timer
+        // -----------------------------
+        // TIMER
+        // -----------------------------
         int seconds = Math.toIntExact((System.currentTimeMillis() - startTime) / 1000);
         int minutes = seconds / 60;
         seconds %= 60;
-        timerLab.setText(String.format("%s : %02d", minutes, seconds));
+
+        timerLab.setText(String.format("%d : %02d", minutes, seconds));
+
+        // -----------------------------
+        // END GAME TEXT
+        // -----------------------------
+        batch.begin();
+
+        if (gameFinished) {
+            font.draw(batch,
+                "TEAM " + winnerTeam + " WINS!",
+                500, 400
+            );
+        }
+
+        batch.end();
     }
 
     @Override
@@ -189,6 +239,14 @@ public class MainGame extends ScreenAdapter {
 
     public SelectionSystem getSelectionSystem() {
         return selectionSystem;
+    }
+
+    // --------------
+    // game rules function and keys to stop another systems
+    // --------------
+
+    public boolean canInput() {
+        return !gameFinished;
     }
 
     // --------------

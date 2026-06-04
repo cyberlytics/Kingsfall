@@ -4,6 +4,7 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import org.json.JSONObject;
+import site.kingsfall.Assetes.Assets;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
 import site.kingsfall.ui.LoginScreen;
@@ -50,6 +51,9 @@ public class Main extends Game implements Networkmanager.MessageI {
 
         // TEMPORARY (no server)
         int localteam = playerID;
+
+        //Scripts PNG
+        Assets.load();
 
         game = new MainGame(this, msg, localteam);
         setScreen(game);

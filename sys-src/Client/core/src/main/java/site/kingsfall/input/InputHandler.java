@@ -31,6 +31,8 @@ public class InputHandler extends InputAdapter {
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
 
         Vector2 world = toWorld(screenX, screenY);
+        //if game finish
+        if (!game.canInput()) return false;
 
         if (button == Input.Buttons.LEFT) {
             dragStartX = world.x;
@@ -92,4 +94,5 @@ public class InputHandler extends InputAdapter {
 
         return true;
     }
+
 }
