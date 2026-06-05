@@ -1,4 +1,4 @@
-package site.kingsfall.Assetes;
+package site.kingsfall.assets;
 
 import com.badlogic.gdx.graphics.Texture;
 import site.kingsfall.entities.Unit;
@@ -12,11 +12,11 @@ public class Assets {
     public static Texture castle;
 
     public static void load() {
-        unitIdle = new Texture("skin/unit2_1.png");
-        unitMove = new Texture("skin/unit1_run.png");
-        unitAttack = new Texture("skin/unit2_1.png");
+        unitIdle = new Texture("unit2_1.png");
+        unitMove = new Texture("unit1_run.png");
+        unitAttack = new Texture("unit2_1.png");
 
-        castle = new Texture("skin/base.png");
+        castle = new Texture("base.png");
     }
 
     public static Texture getUnitTexture(Unit u) {

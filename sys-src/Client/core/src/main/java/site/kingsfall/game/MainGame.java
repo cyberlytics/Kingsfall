@@ -19,7 +19,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import org.json.JSONObject;
-import site.kingsfall.Assetes.Assets;
+import site.kingsfall.assets.Assets;
 import site.kingsfall.Main;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.entities.Castle;

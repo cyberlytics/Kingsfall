@@ -2,18 +2,50 @@ package site.kingsfall.network;
 
 import org.json.JSONObject;
 
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalTime;
 import java.util.HashMap;
+import java.util.concurrent.CompletionStage;
 
 public class Networkmanager {
+    private static final String URL = "wss://game.kingsfall.site";
+    private static final int PORT = 443;
+
     private final HashMap<String, MessageI> receivers;
+
+    private HttpClient client;
+    private WebSocket webSocket;
+
 
     public Networkmanager() {
         receivers = new HashMap<>();
     }
 
-
+    /**
+     * Connects to the Server over a Secure WebSocket
+     */
     public void connect() {
+        client = HttpClient.newHttpClient();
 
+        webSocket = client.newWebSocketBuilder().buildAsync(URI.create(URL), new WebSocket.Listener() {
+            @Override
+            public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
+                onMessageReceived(new JSONObject(data));
+                return WebSocket.Listener.super.onText(webSocket, data, last);
+            }
+        }).join();
+    }
+
+    public void close() {
+        client.close();
     }
 
     /**
@@ -25,6 +57,8 @@ public class Networkmanager {
         if (!msg.has("action")) {
             throw new RuntimeException("Json Object needs the attribute action");
         }
+
+        webSocket.sendText(msg.toString(), true);
     }
 
 
@@ -39,6 +73,9 @@ public class Networkmanager {
      * @param msg The Message
      */
     private void onMessageReceived(JSONObject msg) {
+        // TODO Delete
+        System.out.println(msg.toString(2));
+
         if (receivers.containsKey(msg.getString("action"))) {
             receivers.get(msg.getString("action")).messageReceived(msg);
         }

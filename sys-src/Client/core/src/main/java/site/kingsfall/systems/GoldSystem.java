@@ -16,14 +16,12 @@ public class GoldSystem implements Networkmanager.MessageI {
 
     private final int player;
     private final int[] gold;
-    private final int playerCount;
 
     private final ArrayList<GoldI> listeners = new ArrayList<>();
 
     public GoldSystem(Main main, int player, int playerCount) {
         this.main = main;
         this.player = player;
-        this.playerCount = playerCount;
 
         gold = new int[playerCount];
 
@@ -84,6 +82,8 @@ public class GoldSystem implements Networkmanager.MessageI {
 
     @Override
     public void messageReceived(JSONObject msg) {
+        msg = msg.getJSONObject("data");
+
         switch (msg.getString("type")) {
             case "all":
                 String[] amounts = msg.getString("changes").split(",");

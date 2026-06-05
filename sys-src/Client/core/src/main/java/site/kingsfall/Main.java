@@ -4,17 +4,17 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import org.json.JSONObject;
-import site.kingsfall.Assetes.Assets;
+import site.kingsfall.assets.Assets;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
 import site.kingsfall.ui.LoginScreen;
-import site.kingsfall.GameConfig;
 
 /**
  * Login Page
  */
 public class Main extends Game implements Networkmanager.MessageI {
     public static final int WIDTH = 1200, HEIGHT = 675;
+    private static final String StartAction = "start";
 
     private Networkmanager networkmanager;
     private MainGame game;
@@ -24,6 +24,9 @@ public class Main extends Game implements Networkmanager.MessageI {
     @Override
     public void create() {
         networkmanager = new Networkmanager();
+        networkmanager.registerReceiver(StartAction, this);
+        networkmanager.connect();
+
         skin = new Skin(Gdx.files.internal("skin\\uiskin.json"));
 
         setScreen(new LoginScreen(this));
@@ -61,5 +64,11 @@ public class Main extends Game implements Networkmanager.MessageI {
 
     public GameConfig getConfig() {
         return config;
+    }
+
+
+    @Override
+    public void dispose() {
+        networkmanager.close();
     }
 }

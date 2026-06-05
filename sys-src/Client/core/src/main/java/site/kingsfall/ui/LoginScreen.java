@@ -11,11 +11,16 @@ import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import org.json.JSONObject;
 import site.kingsfall.Main;
+import site.kingsfall.network.Networkmanager;
 
-public class LoginScreen extends ScreenAdapter {
+public class LoginScreen extends ScreenAdapter implements Networkmanager.MessageI {
+    private static final String ACTION = "login";
+
     private final Main main;
     private Viewport viewport;
     private Stage stage;
+    private Label feedbackLab;
+
 
     public LoginScreen(Main main) {
         this.main = main;
@@ -27,12 +32,10 @@ public class LoginScreen extends ScreenAdapter {
         stage = new Stage(viewport);
         Gdx.input.setInputProcessor(stage);
 
-        int width = 300;
-        int height = 75;
-        int pad = 30;
-
         Table group = new Table();
 
+        // TODO Delete
+        // Direct Start
         TextButton guestBtn = new TextButton("Direct Start (Debug)", main.getSkin());
         guestBtn.addListener(new ClickListener() {
             @Override
@@ -40,34 +43,45 @@ public class LoginScreen extends ScreenAdapter {
                 main.messageReceived(new JSONObject(String.format("{'startTime': %s, 'players': 6, 'id': 0}", System.currentTimeMillis())));
             }
         });
-        group.add(guestBtn).size(width, height).pad(pad).row();
+        group.add(guestBtn).size(.3f * Main.WIDTH, .08f * Main.HEIGHT).padBottom(.1f * Main.HEIGHT).colspan(2).row();
 
-        // --------------
-        // Login
-        // --------------
+        // Login & Register
+        group.add(createLogin()).colspan(1).padRight(.1f * Main.WIDTH);
+        group.add(createRegister()).colspan(1).row();
 
-        TextField nameInp = new TextField("", main.getSkin());
-        group.add(nameInp).size(width, 50).padTop(pad).row();
+        feedbackLab = new Label("", main.getSkin());
+        feedbackLab.setColor(.9f, .35f, .05f, 1);
+        group.add(feedbackLab).padTop(10).colspan(2).row();
 
-        TextField pwInp = new TextField("", main.getSkin());
-        pwInp.setPasswordMode(true);
-        pwInp.setPasswordCharacter('*');
-        group.add(pwInp).size(width, 50).padTop(pad).row();
 
-        TextButton loginBtn = new TextButton("Login", main.getSkin());
-        loginBtn.addListener(new ClickListener() {
+        // TODO Delete
+        // Quick Login
+        Button quickLogin = new TextButton("Quick Login (Debug)", main.getSkin());
+        quickLogin.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // TODO Login
+                messageReceived(new JSONObject("{'data': {'successful': true}}"));
             }
         });
-        group.add(loginBtn).size(width, height).pad(pad).row();
-
+        group.add(quickLogin).colspan(2).row();
 
         group.setFillParent(true);
         group.center();
+
         stage.addActor(group);
     }
+
+
+    @Override
+    public void messageReceived(JSONObject msg) {
+        msg = msg.getJSONObject("data");
+        if (msg.getBoolean("successful")) {
+            main.setScreen(new MainUI(main));
+        } else {
+            feedbackLab.setText(msg.getString("error"));
+        }
+    }
+
 
     @Override
     public void render(float delta) {
@@ -85,5 +99,116 @@ public class LoginScreen extends ScreenAdapter {
     @Override
     public void dispose() {
         stage.dispose();
+    }
+
+
+
+    // -----------------
+    // UI
+    // -----------------
+
+    private Table createLogin() {
+        float width = .3f * Main.HEIGHT;
+        float height = .08f * Main.HEIGHT;
+        float pad = .05f * Main.HEIGHT;
+
+        Table group = new Table();
+
+
+        // Login Label
+        Label lab = new Label("Login", main.getSkin());
+        group.add(lab).colspan(2).row();
+
+        // Name
+        Label nameLab = new Label("Name", main.getSkin());
+        group.add(nameLab).fill().padTop(pad);
+        TextField nameInp = new TextField("", main.getSkin());
+        group.add(nameInp).size(width, 50).padTop(pad).row();
+
+        // Password
+        Label pwLab = new Label("Password", main.getSkin());
+        group.add(pwLab).fill().padTop(pad).padRight(20);
+        TextField pwInp = new TextField("", main.getSkin());
+        pwInp.setPasswordMode(true);
+        pwInp.setPasswordCharacter('*');
+        group.add(pwInp).size(width, 50).padTop(pad).row();
+
+        // Login
+        TextButton loginBtn = new TextButton("Login", main.getSkin());
+        loginBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                JSONObject msg = new JSONObject();
+                msg.put("action", ACTION);
+                JSONObject data = new JSONObject();
+                data.put("username", nameInp.getText());
+                data.put("password", pwInp.getText());
+                msg.put("data", data);
+
+                main.getNetworkmanager().sendMsg(msg);
+            }
+        });
+        group.add(loginBtn).size(width, height).pad(pad).colspan(2).row();
+
+        return group;
+    }
+
+
+    private Table createRegister() {
+        float width = .3f * Main.HEIGHT;
+        float height = .08f * Main.HEIGHT;
+        float pad = .05f * Main.HEIGHT;
+
+        Table group = new Table();
+
+        // Register Label
+        Label lab = new Label("Register", main.getSkin());
+        group.add(lab).colspan(2).row();
+
+        // Name
+        Label nameLab = new Label("Name", main.getSkin());
+        group.add(nameLab).fill().padTop(pad);
+        TextField nameInp = new TextField("", main.getSkin());
+        group.add(nameInp).size(width, 50).padTop(pad).row();
+
+        // Password
+        Label pwLab = new Label("Password", main.getSkin());
+        group.add(pwLab).fill().padTop(pad);
+        TextField pwInp = new TextField("", main.getSkin());
+        pwInp.setPasswordMode(true);
+        pwInp.setPasswordCharacter('*');
+        group.add(pwInp).size(width, 50).padTop(pad).row();
+
+        // Password Repition
+        Label pw2Lab = new Label("Repeat Password", main.getSkin());
+        group.add(pw2Lab).fill().padTop(pad).padRight(20);
+        TextField pw2Inp = new TextField("", main.getSkin());
+        pw2Inp.setPasswordMode(true);
+        pw2Inp.setPasswordCharacter('*');
+        group.add(pw2Inp).size(width, 50).padTop(pad).row();
+
+        // Register Button
+        TextButton registerBtn = new TextButton("Register", main.getSkin());
+        registerBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (pw2Inp.getText().equals(pwInp.getText())) {
+                    JSONObject msg = new JSONObject();
+                    msg.put("action", ACTION);
+                    JSONObject data = new JSONObject();
+                    data.put("username", nameInp.getText());
+                    data.put("password", pwInp.getText());
+                    data.put("register", true);
+                    msg.put("data", data);
+
+                    main.getNetworkmanager().sendMsg(msg);
+                } else {
+                    feedbackLab.setText("Passwords don't match");
+                }
+            }
+        });
+        group.add(registerBtn).size(width, height).pad(pad).colspan(2).row();
+
+        return group;
     }
 }
