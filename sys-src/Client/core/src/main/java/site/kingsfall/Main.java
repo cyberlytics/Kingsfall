@@ -21,11 +21,16 @@ public class Main extends Game implements Networkmanager.MessageI {
     private Skin skin;
     private GameConfig config;
 
+    public int[] skinSelection;
+
+
     @Override
     public void create() {
         networkmanager = new Networkmanager();
         networkmanager.registerReceiver(StartAction, this);
         networkmanager.connect();
+
+        Assets.load();
 
         skin = new Skin(Gdx.files.internal("skin\\uiskin.json"));
 
@@ -55,9 +60,6 @@ public class Main extends Game implements Networkmanager.MessageI {
         // TEMPORARY (no server)
         int localteam = playerID;
 
-        //Scripts PNG
-        Assets.load();
-
         game = new MainGame(this, msg, localteam);
         setScreen(game);
     }
@@ -70,5 +72,6 @@ public class Main extends Game implements Networkmanager.MessageI {
     @Override
     public void dispose() {
         networkmanager.close();
+        Assets.dispose();
     }
 }

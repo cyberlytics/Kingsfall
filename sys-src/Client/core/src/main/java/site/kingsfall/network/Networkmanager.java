@@ -2,16 +2,9 @@ package site.kingsfall.network;
 
 import org.json.JSONObject;
 
-import javax.net.ssl.SSLSocket;
-import javax.net.ssl.SSLSocketFactory;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.WebSocket;
-import java.nio.charset.StandardCharsets;
-import java.time.LocalTime;
 import java.util.HashMap;
 import java.util.concurrent.CompletionStage;
 
@@ -45,7 +38,7 @@ public class Networkmanager {
     }
 
     public void close() {
-        client.close();
+        client.shutdownNow();
     }
 
     /**

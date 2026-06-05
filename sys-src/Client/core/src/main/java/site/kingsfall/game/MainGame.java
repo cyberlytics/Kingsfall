@@ -26,6 +26,8 @@ import site.kingsfall.entities.Castle;
 import site.kingsfall.input.InputHandler;
 import site.kingsfall.systems.*;
 
+import java.util.Arrays;
+
 public class MainGame extends ScreenAdapter {
     private final Main main;
 
@@ -34,6 +36,8 @@ public class MainGame extends ScreenAdapter {
     private final long startTime;
     private Array<Unit> units;
     private Array<Castle> castles;
+    private int[] unitSkins;    // unitSkins[playerID] = skinID
+    private int[] castleSkins;  // castleSkins[playerID] = skinID
 
     private MovementSystem movementSystem;
     private SelectionSystem selectionSystem;
@@ -63,6 +67,14 @@ public class MainGame extends ScreenAdapter {
         this.players = main.getConfig().getTotalPlayers();
         this.startTime = startMsg.getLong("startTime");
         this.localteam = localteam;
+
+        // Skins
+        unitSkins = Arrays.stream(
+            startMsg.getString("unitSkins").split(","))
+            .mapToInt(Integer::parseInt).toArray();
+        castleSkins = Arrays.stream(
+            startMsg.getString("castleSkins").split(","))
+            .mapToInt(Integer::parseInt).toArray();
     }
 
     public void show() {
@@ -144,17 +156,15 @@ public class MainGame extends ScreenAdapter {
 
         // CASTLES
         for (Castle c : castles) {
-            batch.draw(Assets.castle, c.x, c.y, 80, 80
-            );
+            batch.draw(Assets.getCastleTexture(c.team), c.x, c.y, 80, 80);
         }
 
         // UNITS
         for (Unit u : units) {
 
-            Texture tex = Assets.getUnitTexture(u);
+            Texture tex = Assets.getUnitTexture(u.state, u.team);
 
-            batch.draw(tex, u.x-25, u.y-25, 50, 50
-            );
+            batch.draw(tex, u.x-25, u.y-25, 50, 50);
         }
 
         batch.end();

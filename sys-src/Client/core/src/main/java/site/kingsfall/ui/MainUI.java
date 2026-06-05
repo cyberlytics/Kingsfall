@@ -46,14 +46,28 @@ public class MainUI extends ScreenAdapter {
             public void clicked(InputEvent event, float x, float y) {
                 JSONObject msg = new JSONObject();
                 msg.put("action", "start_game");
+
+                JSONObject data = new JSONObject();
+                data.put("castleSkin", main.skinSelection[0]);
+                data.put("unitSkin", main.skinSelection[1]);
+                msg.put("data", data);
+
                 main.getNetworkmanager().sendMsg(msg);
             }
         });
         group.add(joinBtn).pad(pad).grow().row();
 
+
         // Skins
         TextButton skinsBtn = new TextButton("Skins", main.getSkin());
+        skinsBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                main.setScreen(new SkinsScreen(main));
+            }
+        });
         group.add(skinsBtn).pad(pad).grow().row();
+
 
         // Logout
         TextButton logoutBtn = new TextButton("Logout", main.getSkin());

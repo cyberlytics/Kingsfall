@@ -40,7 +40,9 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
         guestBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                main.messageReceived(new JSONObject(String.format("{'startTime': %s, 'players': 6, 'id': 0}", System.currentTimeMillis())));
+                main.messageReceived(new JSONObject(String.format(
+                    "{'startTime': %s, 'players': 6, 'id': 0, 'unitSkins': '0,0,0,0,0,0', 'castleSkins': '0,0,0,0,0,0'}"
+                    , System.currentTimeMillis())));
             }
         });
         group.add(guestBtn).size(.3f * Main.WIDTH, .08f * Main.HEIGHT).padBottom(.1f * Main.HEIGHT).colspan(2).row();
