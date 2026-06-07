@@ -28,7 +28,7 @@ class Game_Server:
                     if user.in_game == False:
                         await self.process_action(user, action, data)
                     else:
-                        self.games[user.game_id].add_message(user, action, data)
+                        await self.games[user.game_id].add_message(user, action, data)
                         
                 except json.JSONDecodeError:
                     print("False JSON format send")
@@ -42,6 +42,8 @@ class Game_Server:
         logged_in = user.logged_in
         if action == "login":
             logged_in, message = self.db_handler.login(data.get("username"), data.get("password"))
+            if logged_in:
+                user.name = data.get("username")
             user.logged_in = logged_in
             await user.send_message(message)
         
@@ -56,7 +58,7 @@ class Game_Server:
 
             if len(self.users_in_lobby) >= 5:
                 match_players = list(self.users_in_lobby)[:5]
-                game_id = f"game_{len(self.games)}"
+                game_id = f"{len(self.games)}"
                 
                 for player in match_players:
                     self.users_in_lobby.remove(player)
