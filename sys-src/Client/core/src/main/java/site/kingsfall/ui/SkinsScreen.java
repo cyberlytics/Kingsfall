@@ -60,10 +60,16 @@ public class SkinsScreen extends ScreenAdapter implements Networkmanager.Message
         selectionTexture = new Texture(Gdx.files.internal("selectionbox.png"));
 
         // Shop
-        TextButton shopBtn = new TextButton("Shop", main.getSkin());
-        shopBtn.setSize(.09f * Main.WIDTH, .05f * Main.HEIGHT);
-        shopBtn.setPosition(Main.WIDTH - 10, Main.HEIGHT - 10, Align.topRight);
-        stage.addActor(shopBtn);
+        TextButton lootboxBtn = new TextButton("Lootboxes", main.getSkin());
+        lootboxBtn.setSize(.09f * Main.WIDTH, .05f * Main.HEIGHT);
+        lootboxBtn.setPosition(Main.WIDTH - 10, Main.HEIGHT - 10, Align.topRight);
+        lootboxBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                main.setScreen(new LootboxScreen(main));
+            }
+        });
+        stage.addActor(lootboxBtn);
 
         int castlesAmount = Math.toIntExact(Gdx.files.internal("GameSkins/castles/").list().length);
         int unitsAmount = Math.toIntExact(Gdx.files.internal("GameSkins/units/").list().length);
