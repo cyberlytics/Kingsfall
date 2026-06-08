@@ -55,7 +55,7 @@ public class SkinsScreen extends ScreenAdapter implements Networkmanager.Message
     @Override
     public void show() {
         viewport = new FitViewport(Main.WIDTH, Main.HEIGHT);
-        stage = new Stage();
+        stage = new Stage(viewport);
         Gdx.input.setInputProcessor(stage);
         selectionTexture = new Texture(Gdx.files.internal("selectionbox.png"));
 

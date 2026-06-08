@@ -96,9 +96,7 @@ public class GoldSystem implements Networkmanager.MessageI {
 
             case "one":
                 int player = msg.getInt("player");
-                if (player != this.player) {
-                    gold[player] -= msg.getInt("amount");
-                }
+                gold[player] -= msg.getInt("amount");
                 break;
         }
     }
