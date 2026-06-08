@@ -1,9 +1,11 @@
 package site.kingsfall;
 
+import org.json.JSONObject;
+
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import org.json.JSONObject;
+
 import site.kingsfall.assets.Assets;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
@@ -32,7 +34,7 @@ public class Main extends Game implements Networkmanager.MessageI {
 
         Assets.load();
 
-        skin = new Skin(Gdx.files.internal("skin\\uiskin.json"));
+        skin = new Skin(Gdx.files.internal("skin//uiskin.json"));
 
         setScreen(new LoginScreen(this));
     }

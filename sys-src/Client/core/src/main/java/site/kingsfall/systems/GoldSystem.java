@@ -1,10 +1,11 @@
 package site.kingsfall.systems;
 
+import java.util.ArrayList;
+
 import org.json.JSONObject;
+
 import site.kingsfall.Main;
 import site.kingsfall.network.Networkmanager;
-
-import java.util.ArrayList;
 
 /**
  * Manages players' gold.
@@ -16,6 +17,7 @@ public class GoldSystem implements Networkmanager.MessageI {
 
     private final int player;
     private final int[] gold;
+
 
     private final ArrayList<GoldI> listeners = new ArrayList<>();
 
