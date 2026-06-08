@@ -24,6 +24,7 @@ class Game_Server:
                     payload = json.loads(message)
                     action = payload.get("action")
                     data = payload.get("data", {})
+                    print(message)
                     
                     if user.in_game == False:
                         await self.process_action(user, action, data)

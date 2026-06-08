@@ -25,15 +25,15 @@ class DBHandler:
 
     def login(self, username, password):
         if not username or not password:
-            return False, {"status": "error", "message": "Username and password are required."}
+            return False, {"action": "login", "data": {"successful": False, "error": "Username and password are required."}}
 
         user = self.users_collection.find_one({"username": username})
 
         if user and bcrypt.checkpw(password.encode('utf-8'), user["password"]):
             self.users_collection.update_one({"username": username}, {"$set": {"last_login": datetime.now()}})
-            return True, {"status": "success", "message": "Login successful."}
+            return True, {"action": "login", "data": {"successful": True}}
         else:
-            return False, {"status": "error", "message": "Invalid username or password."}
+            return False, {"action": "login", "data": {"successful": False, "error": "Invalid username or password."}}
 
     def register(self, data):
         username = data["username"]
