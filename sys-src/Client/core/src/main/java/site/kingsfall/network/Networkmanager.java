@@ -31,7 +31,12 @@ public class Networkmanager {
         webSocket = client.newWebSocketBuilder().buildAsync(URI.create(URL), new WebSocket.Listener() {
             @Override
             public CompletionStage<?> onText(WebSocket webSocket, CharSequence data, boolean last) {
-                onMessageReceived(new JSONObject(data));
+                try {
+                    onMessageReceived(new JSONObject(data.toString()));
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+
                 return WebSocket.Listener.super.onText(webSocket, data, last);
             }
         }).join();

@@ -24,6 +24,9 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
 
     public LoginScreen(Main main) {
         this.main = main;
+
+        main.getNetworkmanager().registerReceiver(ACTION, this);
+        main.getNetworkmanager().registerReceiver("register", this);
     }
 
     @Override
@@ -78,7 +81,9 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
     public void messageReceived(JSONObject msg) {
         msg = msg.getJSONObject("data");
         if (msg.getBoolean("successful")) {
-            main.setScreen(new MainUI(main));
+            Gdx.app.postRunnable(() -> {
+                main.setScreen(new MainUI(main));
+            });
         } else {
             feedbackLab.setText(msg.getString("error"));
         }
@@ -196,8 +201,9 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
             public void clicked(InputEvent event, float x, float y) {
                 if (pw2Inp.getText().equals(pwInp.getText())) {
                     JSONObject msg = new JSONObject();
-                    msg.put("action", ACTION);
+                    msg.put("action", "register");
                     JSONObject data = new JSONObject();
+                    data.put("email", "example@oth-aw.de");
                     data.put("username", nameInp.getText());
                     data.put("password", pwInp.getText());
                     data.put("register", true);

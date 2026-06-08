@@ -30,9 +30,11 @@ public class Main extends Game implements Networkmanager.MessageI {
         networkmanager.registerReceiver(StartAction, this);
         networkmanager.connect();
 
+        skinSelection = new int[] {0, 0};
+
         Assets.load();
 
-        skin = new Skin(Gdx.files.internal("skin\\uiskin.json"));
+        skin = new Skin(Gdx.files.internal("skin/uiskin.json"));
 
         setScreen(new LoginScreen(this));
     }
@@ -60,8 +62,10 @@ public class Main extends Game implements Networkmanager.MessageI {
         // TEMPORARY (no server)
         int localteam = playerID;
 
-        game = new MainGame(this, msg, localteam);
-        setScreen(game);
+        Gdx.app.postRunnable(() -> {
+            game = new MainGame(this, msg, localteam);
+            setScreen(game);
+        });
     }
 
     public GameConfig getConfig() {

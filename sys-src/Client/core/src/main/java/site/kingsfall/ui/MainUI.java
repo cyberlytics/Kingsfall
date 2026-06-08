@@ -5,6 +5,7 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
@@ -28,7 +29,7 @@ public class MainUI extends ScreenAdapter {
     @Override
     public void show() {
         viewport = new FitViewport(Main.WIDTH, Main.HEIGHT);
-        stage = new Stage();
+        stage = new Stage(viewport);
         Gdx.input.setInputProcessor(stage);
 
         float width = .4f * Main.WIDTH;
@@ -44,6 +45,9 @@ public class MainUI extends ScreenAdapter {
         joinBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                joinBtn.setTouchable(Touchable.disabled);
+                joinBtn.setText("Joining...");
+
                 JSONObject msg = new JSONObject();
                 msg.put("action", "start_game");
 
