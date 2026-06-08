@@ -143,9 +143,6 @@ public class SkinsScreen extends ScreenAdapter implements Networkmanager.Message
         msg.put("action", ACTION);
         main.getNetworkmanager().sendMsg(msg);
 
-        // TODO Delete
-        // Simulate Server Response
-        messageReceived(new JSONObject("{'data': {'unitSkins': 11, 'castleSkins': 51}}"));
 
         // Selection Boxes
         unitSelBox = new Image(selectionTexture);
@@ -185,26 +182,27 @@ public class SkinsScreen extends ScreenAdapter implements Networkmanager.Message
         long unitSkins = msg.getLong("unitSkins");
         unlockedSkins = new long[] {castleSkins, unitSkins};
 
-        // Grayscale locked castles
-        SnapshotArray<Actor> children = castlesTable.getChildren();
-        for (int i = 0; i < children.size - 1; i++) {
-            if ((castleSkins & (1L << i)) == 0) {
-                Image img = (Image) children.get(i + 1);    // Skip Label
-                Texture grayscaled = grayscaleTexture(Assets.getCastleTexture(i));
-                img.setDrawable(new SpriteDrawable(new Sprite(grayscaled)));
-            }
-        }
-
-        // Grayscale locked units
-        children = unitsTable.getChildren();
-        for (int i = 0; i < children.size - 1; i++) {
-            if ((unitSkins & (1L << i)) == 0) {
-                Image img = (Image) children.get(i + 1);    // Skip Label
-                Texture grayscaled = grayscaleTexture(Assets.getUnitTexture(Unit.State.IDLE, i));
-                img.setDrawable(new SpriteDrawable(new Sprite(grayscaled)));
+        Gdx.app.postRunnable(() -> {
+            // Grayscale locked castles
+            SnapshotArray<Actor> children = castlesTable.getChildren();
+            for (int i = 0; i < children.size - 1; i++) {
+                if ((castleSkins & (1L << i)) == 0) {
+                    Image img = (Image) children.get(i + 1);    // Skip Label
+                    Texture grayscaled = grayscaleTexture(Assets.getCastleTexture(i));
+                    img.setDrawable(new SpriteDrawable(new Sprite(grayscaled)));
+                }
             }
 
-        }
+            // Grayscale locked units
+            children = unitsTable.getChildren();
+            for (int i = 0; i < children.size - 1; i++) {
+                if ((unitSkins & (1L << i)) == 0) {
+                    Image img = (Image) children.get(i + 1);    // Skip Label
+                    Texture grayscaled = grayscaleTexture(Assets.getUnitTexture(Unit.State.IDLE, i));
+                    img.setDrawable(new SpriteDrawable(new Sprite(grayscaled)));
+                }
+            }
+        });
     }
 
 
