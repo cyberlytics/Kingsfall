@@ -1,12 +1,12 @@
-# game.py
 import asyncio
+import time
 
 class Game:
     def __init__(self, players):
         self.players = players 
         self.is_running = True
         self.players_messages = asyncio.Queue()
-        print(f"[DUMMY GAME] Neues Spiel instanziiert mit {len(players)} Spielern!")
+        self.number_of_players = len(players)
 
     async def add_message(self, user, action, data):  
         await self.players_messages.put({
@@ -16,11 +16,12 @@ class Game:
         })
 
     async def game_loop(self):
-        await self.broadcast({"action": "game_started", "type" : "all"})
+        for player in self.players:
+            await player.send_message({"action": "start" , "data":{"startTime" : time.time_ns() // 1000000,  "playes" : self.number_of_players, "iinit_game_settingsd" : player.get_player_id(), "unitSkins": ", ".join(str(player.get_unit_skin()) for player in self.players) , "castleSkins": ", ".join(str(player.get_castle_skin()) for player in self.players)}})
 
         while self.is_running:
             await asyncio.sleep(1)
-            await self.broadcast({"action": "gold", "data": {"type": "all", "changes": ",".join(["1"] * len(self.players))}})            
+            await self.broadcast({"action": "gold", "data": {"type": "all", "changes": ",".join(["1"] * self.number_of_players)}})            
             while not self.players_messages.empty():
                 message = self.players_messages.get_nowait()
                 if message["action"] == "gold":
