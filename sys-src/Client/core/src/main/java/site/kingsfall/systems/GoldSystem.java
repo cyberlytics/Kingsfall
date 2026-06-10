@@ -90,7 +90,11 @@ public class GoldSystem implements Networkmanager.MessageI {
             case "all":
                 String[] amounts = msg.getString("changes").split(",");
                 for (int i = 0; i < amounts.length; i++) {
-                    gold[i] += Integer.parseInt(amounts[i]);
+                    if (i == player) {
+                        changeGold(Integer.parseInt(amounts[i]), false);
+                    } else {
+                        gold[i] += Integer.parseInt(amounts[i]);
+                    }
                 }
                 break;
 
@@ -103,16 +107,5 @@ public class GoldSystem implements Networkmanager.MessageI {
 
     public interface GoldI {
         void onGoldUpdate(int gold);
-    }
-
-    // TODO: Remove — used only for bot testing -- DEBUG ONLY
-    public void addGold(int playerId, int amount) {
-        gold[playerId] += amount;
-
-        if (playerId == this.player) {
-            for (GoldI listener : listeners) {
-                listener.onGoldUpdate(gold[playerId]);
-            }
-        }
     }
 }

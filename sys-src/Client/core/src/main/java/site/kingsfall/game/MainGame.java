@@ -94,7 +94,7 @@ public class MainGame extends ScreenAdapter {
         shape = new ShapeRenderer();
         batch = new SpriteBatch();
         font = new BitmapFont();
-        
+
 
         units = new Array<>();
         castles = new Array<>();
@@ -112,12 +112,6 @@ public class MainGame extends ScreenAdapter {
         castles = MapSystem.createDebug5PlayerMap(
             (int) viewport.getWorldWidth(),
             (int) viewport.getWorldHeight());
-
-        //TODO remove-- just to test the gold for bots
-        for (Castle c : castles) {
-            goldSystem.addGold(c.team, 500);
-        }
-
 
         InputHandler inputHandler = new InputHandler(this);
 
@@ -373,10 +367,10 @@ public class MainGame extends ScreenAdapter {
          //group.addActor(goldMineLab);
           group.add(buyGoldMineBtn);
           group.add(goldMineLab);
-          
+
 
          return group;
-        
+
 
     }
 }

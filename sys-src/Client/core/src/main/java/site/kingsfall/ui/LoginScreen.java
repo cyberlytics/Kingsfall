@@ -44,7 +44,7 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 main.messageReceived(new JSONObject(String.format(
-                    "{'startTime': %s, 'players': 6, 'id': 0, 'unitSkins': '0,0,0,0,0,0', 'castleSkins': '0,0,0,0,0,0'}"
+                    "{'data': {'startTime': %s, 'players': 6, 'id': 0, 'unitSkins': '0,0,0,0,0,0', 'castleSkins': '0,0,0,0,0,0'}}"
                     , System.currentTimeMillis())));
             }
         });
@@ -203,7 +203,6 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
                     JSONObject msg = new JSONObject();
                     msg.put("action", "register");
                     JSONObject data = new JSONObject();
-                    data.put("email", "example@oth-aw.de");
                     data.put("username", nameInp.getText());
                     data.put("password", pwInp.getText());
                     data.put("register", true);

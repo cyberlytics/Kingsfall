@@ -54,18 +54,19 @@ public class Main extends Game implements Networkmanager.MessageI {
      */
     @Override
     public void messageReceived(JSONObject msg) {
+        JSONObject datamsg = msg.getJSONObject("data");
 
-        int players = msg.getInt("players");
+        int players = datamsg.getInt("players");
 
         config = new GameConfig(players, 1);
 
-        int playerID = msg.getInt("id");
+        int playerID = datamsg.getInt("id");
 
         // TEMPORARY (no server)
         int localteam = playerID;
 
         Gdx.app.postRunnable(() -> {
-            game = new MainGame(this, msg, localteam);
+            game = new MainGame(this, datamsg, localteam);
             setScreen(game);
         });
     }
