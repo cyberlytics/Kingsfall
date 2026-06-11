@@ -83,4 +83,12 @@ public class Networkmanager {
     public interface MessageI {
         void messageReceived(JSONObject msg);
     }
+    public void sendGameCommand(JSONObject msg) {
+        if (!msg.has("type")) {
+            throw new RuntimeException("GameCommand needs 'type'");
+        }
+
+        msg.put("action", "game");
+        sendMsg(msg);
+    }
 }

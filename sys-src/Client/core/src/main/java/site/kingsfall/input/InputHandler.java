@@ -4,9 +4,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.utils.Array;
+import org.json.JSONObject;
 
 import site.kingsfall.entities.Unit;
 import site.kingsfall.game.MainGame;
+import site.kingsfall.network.Networkmanager;
 
 public class InputHandler extends InputAdapter {
 
@@ -19,7 +22,6 @@ public class InputHandler extends InputAdapter {
         this.game = game;
     }
 
-    // Converts screen coordinates to world coordinates (no camera yet!!!!!)
     private Vector2 toWorld(int screenX, int screenY) {
         return new Vector2(
             screenX,
@@ -30,9 +32,9 @@ public class InputHandler extends InputAdapter {
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
 
-        Vector2 world = toWorld(screenX, screenY);
-        //if game finish
         if (!game.canInput()) return false;
+
+        Vector2 world = toWorld(screenX, screenY);
 
         if (button == Input.Buttons.LEFT) {
             dragStartX = world.x;
@@ -40,22 +42,26 @@ public class InputHandler extends InputAdapter {
         }
 
         if (button == Input.Buttons.RIGHT) {
+            Vector2 pos = world;
 
-            Vector2 pos = toWorld(screenX, screenY);
+            Array<Integer> selectedUnits = new Array<>();
 
             for (Unit u : game.getUnits()) {
-
-                // only local player units
-                if (!u.selected || u.team != game.getLocalTeam()) continue;
-
-                u.targetX = pos.x;
-                u.targetY = pos.y;
-
-                // cancel combat when receiving manual command
-                u.manualCommand = true;
-                u.inCombat = false;
-                u.targetEnemy = null;
+                if (u.selected && u.team == game.getLocalTeam()) {
+                    selectedUnits.add(u.id);
+                }
             }
+
+            if (selectedUnits.size == 0) return true;
+
+            JSONObject cmd = new JSONObject();
+            cmd.put("type", "MOVE_UNIT");
+
+            cmd.put("unitIds", selectedUnits);
+            cmd.put("targetX", pos.x);
+            cmd.put("targetY", pos.y);
+
+            game.getNetworkmanager().sendGameCommand(cmd);
         }
 
         return true;
@@ -71,8 +77,8 @@ public class InputHandler extends InputAdapter {
         float endX = end.x;
         float endY = end.y;
 
-        // simple click
-        if (game.getSelectionSystem().isClick(dragStartX, dragStartY, endX, endY)) {
+        if (game.getSelectionSystem().isClick(
+            dragStartX, dragStartY, endX, endY)) {
 
             game.getSelectionSystem().selectClick(
                 game.getUnits(),
@@ -83,7 +89,6 @@ public class InputHandler extends InputAdapter {
 
         } else {
 
-            // box selection
             game.getSelectionSystem().selectBox(
                 game.getUnits(),
                 dragStartX, dragStartY,
@@ -94,5 +99,4 @@ public class InputHandler extends InputAdapter {
 
         return true;
     }
-
 }

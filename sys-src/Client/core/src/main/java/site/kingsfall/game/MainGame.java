@@ -28,31 +28,28 @@ import site.kingsfall.entities.Castle;
 import site.kingsfall.entities.GoldMine;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.input.InputHandler;
-import site.kingsfall.systems.CastleSystem;
-import site.kingsfall.systems.CombatSystem;
-import site.kingsfall.systems.GameRulesSystem;
-import site.kingsfall.systems.GoldMineSystem;
-import site.kingsfall.systems.GoldSystem;
-import site.kingsfall.systems.MapSystem;
-import site.kingsfall.systems.MovementSystem;
-import site.kingsfall.systems.SelectionSystem;
+import site.kingsfall.network.Networkmanager;
+import site.kingsfall.systems.*;
 
-public class MainGame extends ScreenAdapter {
+public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {   // ✅ FIX 1
+
     private final Main main;
 
     private final int playerID;
     private final int players;
     private final long startTime;
+    private final Networkmanager network;
+
     private Array<Unit> units;
     private Array<Castle> castles;
-    private int[] unitSkins;    // unitSkins[playerID] = skinID
-    private int[] castleSkins;  // castleSkins[playerID] = skinID
 
-    private MovementSystem movementSystem;
+
+    private int[] unitSkins;
+    private int[] castleSkins;
+
+
     private SelectionSystem selectionSystem;
     private GoldSystem goldSystem;
-    private CombatSystem combatSystem;
-    private CastleSystem castleSystem;
     private GameRulesSystem gameRulesSystem;
     private GoldMineSystem goldMineSystem;
 
@@ -63,85 +60,122 @@ public class MainGame extends ScreenAdapter {
     private BitmapFont font;
     private Label timerLab;
 
-    private boolean[] isBot;
     private int localteam;
-
-    //keys for gamerules
     private boolean gameFinished = false;
     private int winnerTeam = -1;
 
-
+    // =========================
+    // CONSTRUCTOR
+    // =========================
     public MainGame(Main main, JSONObject startMsg, int localteam) {
         this.main = main;
         this.playerID = startMsg.getInt("id");
         this.players = main.getConfig().getTotalPlayers();
         this.startTime = startMsg.getLong("startTime");
         this.localteam = localteam;
+        this.network = main.getNetworkmanager();
 
-
-        // Skins
-        unitSkins = Arrays.stream(
-            startMsg.getString("unitSkins").split(","))
+        unitSkins = Arrays.stream(startMsg.getString("unitSkins").split(","))
             .mapToInt(Integer::parseInt).toArray();
-        castleSkins = Arrays.stream(
-            startMsg.getString("castleSkins").split(","))
+
+        castleSkins = Arrays.stream(startMsg.getString("castleSkins").split(","))
             .mapToInt(Integer::parseInt).toArray();
     }
 
+    // =========================
+    // SHOW
+    // =========================
     public void show() {
+
         viewport = new FitViewport(Main.WIDTH, Main.HEIGHT);
         stage = new Stage(viewport);
         shape = new ShapeRenderer();
         batch = new SpriteBatch();
         font = new BitmapFont();
 
-
         units = new Array<>();
         castles = new Array<>();
 
         goldSystem = new GoldSystem(main, localteam, main.getConfig().getTotalPlayers());
-        movementSystem = new MovementSystem();
+
+
         selectionSystem = new SelectionSystem();
-        combatSystem = new CombatSystem();
-        castleSystem = new CastleSystem();
+
         gameRulesSystem = new GameRulesSystem();
         goldMineSystem = new GoldMineSystem(playerID, goldSystem);
 
-        // Create Castles
+        // ✅ NETWORK SNAPSHOT
+        main.getNetworkmanager().registerReceiver("snapshot", this);
 
         castles = MapSystem.createDebug5PlayerMap(
             (int) viewport.getWorldWidth(),
             (int) viewport.getWorldHeight());
 
         InputHandler inputHandler = new InputHandler(this);
+        Gdx.input.setInputProcessor(new InputMultiplexer(stage, inputHandler));
 
-        InputMultiplexer multiInput = new InputMultiplexer(stage, inputHandler);
-        Gdx.input.setInputProcessor(multiInput);
-
-
-        // UI
         stage.addActor(createTopBar());
         stage.addActor(createBottomBar());
     }
 
+    // =========================
+    // NETWORK RECEIVE
+    // =========================
     @Override
-    public void resize(int width, int height) {
-        viewport.update(width, height);
+    public void messageReceived(JSONObject msg) {
+
+        if (!msg.getString("action").equals("snapshot")) return;
+
+        applySnapshot(msg);
     }
 
+    // =========================
+    // APPLY SNAPSHOT (FIX 2)
+    // =========================
+    private void applySnapshot(JSONObject snapshot) {
+
+        units.clear();
+        castles.clear();
+
+        var unitsJson = snapshot.getJSONArray("units");
+        for (int i = 0; i < unitsJson.length(); i++) {
+
+            JSONObject u = unitsJson.getJSONObject(i);
+
+            Unit unit = new Unit(u.getFloat("x"), u.getFloat("y"), u.getInt("team"));
+            unit.targetX = u.getFloat("targetX");
+            unit.targetY = u.getFloat("targetY");
+            unit.hp = u.getInt("hp");
+            unit.state = Unit.State.valueOf(u.getString("state"));
+
+            units.add(unit);
+        }
+
+        var castlesJson = snapshot.getJSONArray("castles");
+        for (int i = 0; i < castlesJson.length(); i++) {
+
+            JSONObject c = castlesJson.getJSONObject(i);
+
+            Castle castle = new Castle(c.getFloat("x"), c.getFloat("y"), c.getInt("team"));
+            castle.hp = c.getInt("hp");
+            castle.gold = c.getInt("gold");
+
+            castles.add(castle);
+        }
+    }
+
+    // =========================
+    // RENDER
+    // =========================
     @Override
     public void render(float delta) {
+
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // -----------------------------
-        // UPDATE
-        // -----------------------------
         if (!gameFinished) {
 
-            movementSystem.update(units);
-            combatSystem.update(units, castles);
-            castleSystem.update(castles);
+
             gameRulesSystem.update(castles);
 
             if (gameRulesSystem.isFinished()) {
@@ -150,69 +184,41 @@ public class MainGame extends ScreenAdapter {
             }
         }
 
-        // -----------------------------
-        // UI
-        // -----------------------------
         stage.act();
         stage.draw();
 
-        // -----------------------------
-        // WORLD RENDER
-        // -----------------------------
         batch.begin();
 
-        // CASTLES
         for (Castle c : castles) {
             batch.draw(Assets.getCastleTexture(c.team), c.x, c.y, 80, 80);
         }
 
-        // UNITS
         for (Unit u : units) {
-
             Texture tex = Assets.getUnitTexture(u.state, u.team);
+            batch.draw(tex, u.x - 25, u.y - 25, 50, 50);
+        }
 
-            batch.draw(tex, u.x-25, u.y-25, 50, 50);
+        if (gameFinished) {
+            font.draw(batch, "TEAM " + winnerTeam + " WINS!", 500, 400);
         }
 
         batch.end();
 
-        // -----------------------------
-        // DEBUG OVERLAY (Selection)
-        // -----------------------------
         shape.begin(ShapeRenderer.ShapeType.Line);
 
         for (Unit u : units) {
-
             if (u.selected) {
-                shape.setColor(0, 1, 0, 0.5f);
-                shape.rect(u.x - 26, u.y - 26, 50,50);
+                shape.rect(u.x - 26, u.y - 26, 50, 50);
             }
         }
 
         shape.end();
 
-        // -----------------------------
-        // TIMER
-        // -----------------------------
-        int seconds = Math.toIntExact((System.currentTimeMillis() - startTime) / 1000);
+        int seconds = (int) ((System.currentTimeMillis() - startTime) / 1000);
         int minutes = seconds / 60;
         seconds %= 60;
 
-        timerLab.setText(String.format("%d : %02d", minutes, seconds));
-
-        // -----------------------------
-        // END GAME TEXT
-        // -----------------------------
-        batch.begin();
-
-        if (gameFinished) {
-            font.draw(batch,
-                "TEAM " + winnerTeam + " WINS!",
-                500, 400
-            );
-        }
-
-        batch.end();
+        timerLab.setText(minutes + " : " + seconds);
     }
 
     @Override
@@ -223,6 +229,11 @@ public class MainGame extends ScreenAdapter {
         stage.dispose();
     }
 
+    public boolean canInput() {
+        return !gameFinished;
+    }
+
+    // UI methods remain unchanged (TOP BAR / BOTTOM BAR)
 
 
     // Getter
@@ -258,13 +269,14 @@ public class MainGame extends ScreenAdapter {
         return selectionSystem;
     }
 
+    public Networkmanager getNetworkmanager() {
+        return network;
+    }
+
     // --------------
     // game rules function and keys to stop another systems
     // --------------
 
-    public boolean canInput() {
-        return !gameFinished;
-    }
 
     // --------------
     // UI
