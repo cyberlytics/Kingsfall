@@ -1,0 +1,45 @@
+body {
+    display: flex;
+    justify-content:center;
+}
+
+#container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 2rem;
+    width: 25%;
+    margin: 5rem;
+    border: 3px solid;
+    border-radius: 1rem;
+    box-shadow: 0px 1.5rem 1rem gray;
+}
+
+h1 {
+    margin: 0px;
+    margin-bottom: 1.5rem;
+    text-align: center;
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+p {
+    font-size: 1.5em;
+}
+
+label {
+    font-size: 1.2em;
+    margin-bottom: 3px;
+}
+
+#amount {
+    font-size: 1.5em;
+    width: 15%;
+    justify-self: start;
+}
+
+#price {
+    font-family: Arial;
+    font-size: 2.5em;
+    font-weight: bolder;
+    text-align: end;
+}

@@ -20,6 +20,7 @@ import site.kingsfall.Main;
 import site.kingsfall.assets.Assets;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.network.Networkmanager;
+import site.kingsfall.network.Shop;
 
 public class LootboxScreen extends ScreenAdapter implements Networkmanager.MessageI {
     private static final String ACTION = "lootbox";
@@ -53,6 +54,7 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
         stage = new Stage(viewport);
         Gdx.input.setInputProcessor(stage);
         batch = new SpriteBatch();
+        batch.setProjectionMatrix(viewport.getCamera().combined);
 
         // Load Textures
         baseTexture = new Texture(Gdx.files.internal("Lootbox/base.png"));
@@ -91,7 +93,7 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
         buyBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // TODO
+                Shop.browse();
             }
         });
         group.add(buyBtn).colspan(1).size(160, 50).pad(15);
@@ -116,6 +118,8 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
         msg.put("data", data);
 
         main.getNetworkmanager().sendMsg(msg);
+
+        Shop.start();
     }
 
     @Override
@@ -213,6 +217,8 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
 
     @Override
     public void dispose() {
+        Shop.close();
+
         stage.dispose();
         batch.dispose();
 
