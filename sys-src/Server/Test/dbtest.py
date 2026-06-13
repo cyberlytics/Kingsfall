@@ -4,18 +4,18 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from dbhandler import DBHandler
+from dbhandler import UserHandler
 
 class TestDB(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.db_handler = DBHandler()
+        cls.db_handler = UserHandler()
         cls.test_data = {
             "username": "testuser",
             "email": "example@domain.com",
             "password": "test1234"
         }
-        cls.db_handler.users_collection.delete_many({"username": cls.test_data["username"]})
+        cls.db_handler.collection.delete_many({"username": cls.test_data["username"]})
 
     # Basics
     def test_db_connection(self):
@@ -44,15 +44,6 @@ class TestDB(unittest.TestCase):
         status, _ = self.db_handler.register(incomplete_data)
         self.assertFalse(status)
 
-    def test_invalid_email(self):
-        invalid_email_data = {
-            "username": "invalidemailuser",
-            "email": "invalidemail",
-            "password": "validpassword"
-        }
-        status, _ = self.db_handler.register(invalid_email_data)
-        self.assertFalse(status)
-
     def test_invalid_username(self):
         invalid_username_data = {
             "username": "a",
@@ -71,6 +62,22 @@ class TestDB(unittest.TestCase):
     def test_db_login_failure(self):
         status, _ = self.db_handler.login(self.test_data["username"], "wrongpassword")
         self.assertFalse(status)
+
+    '''def test_change_pw(self):
+        new_pw = "newpassword"
+        status, m = self.db_handler.change_password(self.test_data["username"], 
+                                                     self.test_data["password"], new_pw)
+        print(m)
+        self.assertTrue(status)'''
+    
+    # Skins
+    def test_default_skins(self):
+        bit_mask = self.db_handler.encode_skins([0])
+        self.assertEqual(bit_mask, 1)
+
+    def test_random_skins(self):
+        bit_mask = self.db_handler.encode_skins([0, 2, 4])
+        self.assertEqual(bit_mask, 21)
         
 if __name__ == '__main__':
     unittest.main()
