@@ -91,47 +91,19 @@ Aufgrund des minimalen graphischen Designs und der damit verbundenen geringen Le
 % A list of IEEE Computer Society appoved keywords can be obtained at
 % http://www.computer.org/mc/keywords/keywords.htm
 
-\section{Einleitung}
+\input{chapters/intro}
 
-Ziel des Strategiespiels ist es, gegnerische Burgen durch Truppen einzunehmen.
-Kingsfall bietet außerdem Skins, welche das Aussehen der Truppen und Burgen ändert.
-Zum Spielen ist ein Account von Nöten. Über diesen kann der Spieler Lootboxen käuflich erwerben, die jeweils einen zufälligen Skin erhalten.
-Eine Runde dauert in etwa 10 Minuten. Es können zwischen 2 und 5 Spieler beitreten.
+\input{chapters/related_work}
 
-Im Spiel erhält jede Burg immer wieder Gold. Dieses Einkommen kann durch eine Goldmiene verdoppelt werden.
-Aus dem Gold kann sich der Spieler neue Truppen kaufen, die er auf der Karte bewegen kann.
+\input{chapters/requirements} 
 
-\section{Optional: Related Work \textbar{} State of the Art \textbar{} Methods \textbar{} Data Acquisition}
-\lipsum[2]
-
-\section{Architectural Goals} % \textbar{} \textquote{Architekturziele}}
-Provides
-(1) a visualization of the external systems and users with which the system interacts (\textquote{Kontextabgrenzung}),
-(2) the most important technical and organizational preconditions (\textquote{Rahmenbedingungen}),
-(3) quality/non-functional requirements (\textquote{Qualitätsziele}), and/or
-(4) architectural style design decisions with formative patterns of the solution (\textquote{Architekturstil})
-as well as (5) the applied programming language(s).
-
-\section{Architecture of CatchyName \textbar{} Results \textbar{} Structural Design \textbar{} \textquote{Bausteinsicht}}
-
-\subsection{Technology Stack \textbar{} Overall System} %\textbar{} \textquote{Gesamtsystem}}
-Provides
-(1) design decisions based on the previously defined requirements and
-(2) a visualization of the functional structure at top level including relationships (\textquote{Grobe Zerlegung}), thus, gives an overview on modules, frameworks, and middleware.
-
-In discussions of multi-tier architecture, layer is often used interchangeably -- and mistakenly -- for tier. They aren't the same. A \textquote{layer} refers to a functional division of the software, but a \textquote{tier} refers to a functional division of the software that runs on infrastructure separate from the other divisions. The Contacts app on your phone, for example, is a three-layer application, but a single-tier application, because all three layers run on your phone.
-
-In discussions concerning multi-tier architecture, the term \textquote{layer} is frequently misused interchangeably with \textquote{tier}, despite their distinct meanings. A layer denotes a functional partition within the software, whereas a tier signifies a functional division that operates on separate infrastructure from other divisions/tiers. For instance, the Camera app or Settings app on your phone exemplifies a three-layer application but remains a single-tier application since all three layers run on your phone.
-
-
-\subsection{Presentation Tier \textbar{} Frontend}
-\lipsum[3]
-
-\subsection{Application Tier \textbar{} Backend \textbar{} \textquote{Anwendungskern}}
-\lipsum[4]
-
-\subsection{Data Tier \textbar{} Persistence}
-\lipsum[5]
+\section{Architektur von Kingsfall}
+\input{chapters/global_architecture}
+\input{chapters/libgdx}
+\input{chapters/client}
+\input{chapters/server}
+\input{chapters/database}
+\input{chapters/shop}
 
 \subsection{Optional: Infrastructure and Deployment \textbar{} Distribution Perspective \textbar{} \textquote{Verteilungssicht}}
 Provides (1) information about configuration, exact software versions, SBOM, DevOps, Cloud, AWS, and others.
@@ -146,40 +118,6 @@ Could include (3) a software bill of materials (SBOM), at least for the major li
 \lipsum[7]
 
 \{\,\faWarning{} You must not leave the bibliography blank. Add appropriate references to your related work.\}
-
-%%% Previous TechReps
-%% INSTRUCTION: Remove the irrelevant ones and cite
-%% the ones that are actually related on technological
-%% level or that address the same domain.
-%% (At the end, none of the \nocite is allowed,
-%% just regular \cite commands within the mainmatter!)
-%% This listing is just as a stimulus and reference:
-\nocite{ModA-TR-2024SS-CCT-TeamGruen-CloudDice}
-\nocite{ModA-TR-2024SS-BCN-TeamCyan-SkillIssue}
-\nocite{ModA-TR-2024SS-BCN-TeamGelb-GoalGuru}
-\nocite{ModA-TR-2024SS-BCN-TeamWeiss-InfluenzaConnect}
-\nocite{ModA-TR-2024SS-BCN-TeamGruen-NanoVend}
-\nocite{ModA-TR-2024SS-BCN-TeamRot-StockSentinel}
-\nocite{ModA-TR-2024SS-WAE-TeamCyan-Connect4IfYouCan}
-\nocite{ModA-TR-2024SS-WAE-TeamWeiss-Geodingens}
-\nocite{ModA-TR-2024SS-WAE-TeamGruen-MunchMunch}
-\nocite{ModA-TR-2023SS-WAE-TeamWeiss-Neunerln}
-\nocite{ModA-TR-2023SS-BDCC-TeamRot-CompVisPipeline}
-\nocite{ModA-TR-2023SS-BDCC-TeamBlau-NauticalNonsense}
-\nocite{ModA-TR-2023SS-BCN-TeamGruen-TorpedoTactics}
-\nocite{ModA-TR-2023SS-BCN-TeamCyan-Stockbird}
-\nocite{ModA-TR-2023SS-BCN-TeamBlau-FancyChess}
-\nocite{ModA-TR-2023WS-SWT-TeamRot-SGDb}
-\nocite{ModA-TR-2023WS-SWT-TeamGruen-OPCUANetzwerk}
-\nocite{ModA-TR-2022SS-WAE-TeamWeiss-WoIstMeinGeld}
-\nocite{ModA-TR-2022SS-BDCC-TeamWeiss-TwitterDash}
-\nocite{ModA-TR-2022SS-BDCC-TeamRot-Reddiment}
-\nocite{ModA-TR-2022SS-BDCC-TeamGruen-ExplosionGuy}
-\nocite{ModA-TR-2022SS-BDCC-TeamCyan-OTHWiki}
-\nocite{ModA-TR-2022WS-SWT-TeamGruen-Graphvio}
-\nocite{ModA-TR-2021SS-WAE-TeamWeiss-CovidDashboard}
-\nocite{ModA-TR-2021SS-WAE-TeamRot-FireForceDefense}
-\nocite{ModA-TR-2021SS-WAE-TeamGruen-MedPlanner}
 
 % ======== References =========
 \sloppy
