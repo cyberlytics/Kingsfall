@@ -4,9 +4,6 @@ Aus dem Hauptmenu erreicht der Spieler das Skin-Menu. Bevor der Spieler das Spie
 Der Client sendet zunächst eine Anfrage an den Server, welche Skins im Besitz des Spielers sind. Als Antwort erhält er für jede Skin-Gruppe (Burg und Einheit)
 eine Bit Maske. Nur Skins, die an der jeweiligen Stelle in der Bit Makse eine 1 haben, sind verfügbar. Alle anderen werden ausgegraut und sind nicht auswählbar.
 
-------- Skin Grafik -------
-
-
 Skins sind über Lootboxen erhältlich. Der Screen um diese zu öffnen, ist über das Skin-Menu erreichbar.
 Der Client sendet nun wieder eine Anfrage an den Server, um die Anzahl der ungeöffneten Lootboxen zu erhalten.
 Wird eine Lootbox geöffnet, so meldet dies der Client beim Server und erhält als Antwort einen zufälligen, neuen Skin, den nun der Spieler zieht.
@@ -15,6 +12,6 @@ Möchte sich der Spieler Lootboxen kaufen, so öffnet der Standard-Browser des S
 solange die Lootbox-Oberfläche offen ist. Hätten wir die Website dauerhaft über unseren Server dauerhaft bereitgestellt, so hätten wir die
 benötigten rechtlichen Rahmenbedingungen für den Verkauf digitaler Güter schaffen müssen, wozu wir nicht bereit waren.
 Auf der Shop-Website kann nun die gewünschte Anzahl der Lootboxen ausgewählt werden.
-Die Geldtransaktion läuft über die PayPal API. 
-
--------
+Die Geldtransaktion läuft über die PayPal API. Diese ist sowohl auf Seite des Clients, als auch des Servers mit JavaScript umgesetzt.
+Der Client schickt eine Kaufanfrage an den Server. Dieser bestätigt diese mit einer ID. Mit dieser zahlt schließlich der Kunde bei PayPal.
+Nach einem erfolgreichen Kauf, wird der Server benachrichtigt, welcher daraufhin die Zahlung verifiziert und dem Spieler die gekauften Lootboxen gutschreibt.

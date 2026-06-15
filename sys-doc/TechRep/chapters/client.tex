@@ -1,5 +1,4 @@
 \subsection{Client}
-
 Kingsfall startet mit einer Aufforderung an den Spieler, sich anzumelden, bzw. zu registrieren.
 Kommt es bei diesem Schritt zu einem Fehler, so wird eine Fehlermeldung angezeigt.
 Bei erfolgreicher Anmeldung, wird das Haupt Menu geöffnet.
@@ -9,3 +8,13 @@ zusätzlichen Informationen wie z.B. die Spieleranzahl und die Startuhrzeit, den
 Nun wird eine Karte mit jeweils einer Burg pro Spieler dargestellt. Kingsfall unterstützt Spielrunden von 2 bis 5 Spielern.
 Für jede Spieleranzahl wird eine eigene Karte bereitgehalten.
 --------- TODO ---------
+
+
+
+Für die Kommunikation mit dem Server ist die Klasse Networkmanager zuständig, über die Nachrichten gesendet werden können.
+Andere Klassen können hier über das Interface MessageI sich als Empfänger registrieren. Alle Nachrichten mit der angegeben Action werden nun weitergeleitet.
+
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{images/NetworkManager.png}
+\caption{Beispiel der Main Klasse als Nachrichtenempfänger}
+\end{figure}

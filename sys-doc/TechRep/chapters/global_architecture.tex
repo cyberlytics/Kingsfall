@@ -1,4 +1,4 @@
-\subsection{Gesamtsystem & Kommunikation}
+\subsection{Gesamtsystem und Kommunikation}
 
 Kingsfall lässt sich grob in Client und Server aufteilen.
 Zur Übersicht haben wir diese nochmals logisch gespalten.
@@ -10,4 +10,7 @@ Nach dem Verbindungsaufbau wird nur noch im JSON-Format kommuniziert. Dieses bie
 Jede JSON-Nachricht besitzt das Attribut \enquote{action}, anhand welcher das Paket intern zugeordnet und weitergeleitet werden kann.
 Der Rest der Nachricht ist ein weiteres JSON-Objekt, welches über \enquote{data} erhältlich ist. In diesem sind dann die action-spezifischen Informationen enthalten.
 
--------------- TODO Beispielbild von Nachrichtenaufbau ------------
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{images/message.png}
+\caption{Beispiel anhand der Start-Game-Nachricht vom Server}
+\end{figure}
