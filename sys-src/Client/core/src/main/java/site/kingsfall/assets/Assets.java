@@ -13,23 +13,63 @@ public class Assets {
 
 
     public static void load() {
-        int castlesAmount = Math.toIntExact(Gdx.files.internal("GameSkins/castles/").list().length);
+      /*
+        System.out.println(
+            "Assets path: " + Gdx.files.internal("").path()
+        );
+
+        System.out.println(
+            "GameSkins exists: " +
+                Gdx.files.internal("GameSkins").exists()
+        );
+
+        System.out.println(
+            "Castle folder exists: " +
+                Gdx.files.internal("GameSkins/castles").exists()
+        );
+
+        System.out.println(
+            "Castle file exists: " +
+                Gdx.files.internal("GameSkins/castles/0.png").exists()
+        );
+
+       */
+        int castlesAmount = 10;
         int unitsAmount = Math.toIntExact(Gdx.files.internal("GameSkins/units/").list().length);
 
         // Load Castles
         castles = new HashMap<>();
-        for (int i = 0; i < castlesAmount; i++) {
-            castles.put(i, new Texture("GameSkins/castles/%s.png".formatted(i)));
+
+        for (int i = 0; i < 10; i++) {
+            String path = "GameSkins/castles/" + i + ".png";
+            if (Gdx.files.internal(path).exists()) {
+                castles.put(i, new Texture(path));
+            }
         }
 
-        // Load Units
+// Load Units
         units = new HashMap<>();
-        for (int i = 0; i < unitsAmount; i++) {
-            Texture[] texts = new Texture[3];
-            texts[0] = new Texture("GameSkins/units/%s/idle.png".formatted(i));
-            texts[1] = new Texture("GameSkins/units/%s/run.png".formatted(i));
-            texts[2] = new Texture("GameSkins/units/%s/idle.png".formatted(i));
 
+        for (int i = 0; i < 10; i++) {
+            String base = "GameSkins/units/" + i + "/";
+            boolean exists = Gdx.files.internal(base + "idle.png").exists();
+            if (!exists) {
+                continue;
+            }
+
+            Texture[] texts = new Texture[3];
+            texts[0] = new Texture(base + "idle.png");
+            if (Gdx.files.internal(base + "run.png").exists()) {
+                texts[1] = new Texture(base + "run.png");
+            } else {
+                texts[1] = texts[0];
+            }
+
+            if (Gdx.files.internal(base + "attack.png").exists()) {
+                texts[2] = new Texture(base + "attack.png");
+            } else {
+                texts[2] = texts[0];
+            }
             units.put(i, texts);
         }
 
@@ -45,7 +85,10 @@ public class Assets {
     }
 
     public static Texture getCastleTexture(int skinID) {
-        return castles.get(skinID);
+
+        Texture t = castles.get(skinID);
+
+        return t;
     }
 
 

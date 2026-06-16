@@ -14,12 +14,14 @@ import site.kingsfall.network.Networkmanager;
 public class InputHandler extends InputAdapter {
 
     private final MainGame game;
+    private final Networkmanager network;
 
     private float dragStartX;
     private float dragStartY;
 
     public InputHandler(MainGame game) {
         this.game = game;
+        this.network = game.getNetworkmanager();
     }
 
     private Vector2 toWorld(int screenX, int screenY) {
@@ -55,13 +57,19 @@ public class InputHandler extends InputAdapter {
             if (selectedUnits.size == 0) return true;
 
             JSONObject cmd = new JSONObject();
-            cmd.put("type", "MOVE_UNIT");
 
-            cmd.put("unitIds", selectedUnits);
-            cmd.put("targetX", pos.x);
-            cmd.put("targetY", pos.y);
+            cmd.put("action", "game");
 
-            game.getNetworkmanager().sendGameCommand(cmd);
+            JSONObject data = new JSONObject();
+
+            data.put("type", "MOVE_UNIT");
+            data.put("unitIds", selectedUnits);
+            data.put("targetX", pos.x);
+            data.put("targetY", pos.y);
+
+            cmd.put("data", data);
+
+            network.sendMsg(cmd);
         }
 
         return true;

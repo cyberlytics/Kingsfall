@@ -73,10 +73,10 @@ public class SelectionSystem {
     }
 
     private boolean isInsideUnit(Unit u, float x, float y) {
-        return x >= u.x &&
-            x <= u.x + UNIT_SIZE &&
-            y >= u.y &&
-            y <= u.y + UNIT_SIZE;
+        return x >= u.x - UNIT_SIZE / 2 &&
+            x <= u.x + UNIT_SIZE / 2 &&
+            y >= u.y - UNIT_SIZE / 2 &&
+            y <= u.y + UNIT_SIZE / 2;
     }
 
     private boolean isInsideBox(Unit u,

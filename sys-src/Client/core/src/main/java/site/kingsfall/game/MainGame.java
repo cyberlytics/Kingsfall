@@ -25,11 +25,12 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import site.kingsfall.Main;
 import site.kingsfall.assets.Assets;
 import site.kingsfall.entities.Castle;
-import site.kingsfall.entities.GoldMine;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.input.InputHandler;
 import site.kingsfall.network.Networkmanager;
+import site.kingsfall.network.SnapshotMessage;
 import site.kingsfall.systems.*;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {   // ✅ FIX 1
 
@@ -39,9 +40,8 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
     private final int players;
     private final long startTime;
     private final Networkmanager network;
-
-    private Array<Unit> units;
-    private Array<Castle> castles;
+    private GameState gameState;
+    private GameUi ui;
 
 
     private int[] unitSkins;
@@ -49,16 +49,12 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
 
     private SelectionSystem selectionSystem;
-    private GoldSystem goldSystem;
-    private GameRulesSystem gameRulesSystem;
-    private GoldMineSystem goldMineSystem;
 
     private Viewport viewport;
     private Stage stage;
     private ShapeRenderer shape;
     private SpriteBatch batch;
     private BitmapFont font;
-    private Label timerLab;
 
     private int localteam;
     private boolean gameFinished = false;
@@ -80,6 +76,18 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
         castleSkins = Arrays.stream(startMsg.getString("castleSkins").split(","))
             .mapToInt(Integer::parseInt).toArray();
+
+        //TODO DEBUG JUST TO CHECK SKINS -REMOVE LATER
+        System.out.println(
+            "Unit skins: " +
+                Arrays.toString(unitSkins)
+        );
+
+        System.out.println(
+            "Castle skins: " +
+                Arrays.toString(castleSkins)
+        );
+        //----------------------------------------------------
     }
 
     // =========================
@@ -93,29 +101,21 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         batch = new SpriteBatch();
         font = new BitmapFont();
 
-        units = new Array<>();
-        castles = new Array<>();
-
-        goldSystem = new GoldSystem(main, localteam, main.getConfig().getTotalPlayers());
-
-
+        gameState = new GameState();
         selectionSystem = new SelectionSystem();
 
-        gameRulesSystem = new GameRulesSystem();
-        goldMineSystem = new GoldMineSystem(playerID, goldSystem);
+        ui = new GameUi(this);
+        stage.addActor(ui);
+
 
         // ✅ NETWORK SNAPSHOT
         main.getNetworkmanager().registerReceiver("snapshot", this);
 
-        castles = MapSystem.createDebug5PlayerMap(
-            (int) viewport.getWorldWidth(),
-            (int) viewport.getWorldHeight());
 
         InputHandler inputHandler = new InputHandler(this);
         Gdx.input.setInputProcessor(new InputMultiplexer(stage, inputHandler));
 
-        stage.addActor(createTopBar());
-        stage.addActor(createBottomBar());
+
     }
 
     // =========================
@@ -126,43 +126,14 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
         if (!msg.getString("action").equals("snapshot")) return;
 
-        applySnapshot(msg);
+        SnapshotMessage snapshot = new SnapshotMessage(msg);
+
+        snapshot.applyTo(gameState);
     }
 
     // =========================
     // APPLY SNAPSHOT (FIX 2)
     // =========================
-    private void applySnapshot(JSONObject snapshot) {
-
-        units.clear();
-        castles.clear();
-
-        var unitsJson = snapshot.getJSONArray("units");
-        for (int i = 0; i < unitsJson.length(); i++) {
-
-            JSONObject u = unitsJson.getJSONObject(i);
-
-            Unit unit = new Unit(u.getFloat("x"), u.getFloat("y"), u.getInt("team"));
-            unit.targetX = u.getFloat("targetX");
-            unit.targetY = u.getFloat("targetY");
-            unit.hp = u.getInt("hp");
-            unit.state = Unit.State.valueOf(u.getString("state"));
-
-            units.add(unit);
-        }
-
-        var castlesJson = snapshot.getJSONArray("castles");
-        for (int i = 0; i < castlesJson.length(); i++) {
-
-            JSONObject c = castlesJson.getJSONObject(i);
-
-            Castle castle = new Castle(c.getFloat("x"), c.getFloat("y"), c.getInt("team"));
-            castle.hp = c.getInt("hp");
-            castle.gold = c.getInt("gold");
-
-            castles.add(castle);
-        }
-    }
 
     // =========================
     // RENDER
@@ -173,31 +144,45 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        if (!gameFinished) {
-
-
-            gameRulesSystem.update(castles);
-
-            if (gameRulesSystem.isFinished()) {
-                gameFinished = true;
-                winnerTeam = gameRulesSystem.getWinnerTeam();
-            }
-        }
-
         stage.act();
+        ui.update();
         stage.draw();
 
         batch.begin();
 
-        for (Castle c : castles) {
-            batch.draw(Assets.getCastleTexture(c.team), c.x, c.y, 80, 80);
+        //draw skins
+
+        for (Castle c : gameState.getCastles()) {
+
+            Texture texture = Assets.getCastleTexture(getCastleSkin(c.team));
+
+
+            if (texture != null) {
+                batch.draw(texture, c.x, c.y, 80, 80);
+            }
+        }
+        for (Unit u : gameState.getUnits()) {
+
+            Texture tex = Assets.getUnitTexture(
+                u.state,
+                getUnitSkin(u.team)
+            );
+
+
+
+            if (tex != null) {
+                batch.draw(tex, u.x - 25, u.y - 25, 50, 50);
+            }
+        }
+        /*for (Castle c : gameState.getCastles()) {
+            batch.draw(Assets.getCastleTexture(getCastleSkin(c.team)), c.x, c.y, 80, 80);
         }
 
-        for (Unit u : units) {
-            Texture tex = Assets.getUnitTexture(u.state, u.team);
+        for (Unit u : gameState.getUnits()) {
+            Texture tex = Assets.getUnitTexture(u.state, getUnitSkin(u.team));
             batch.draw(tex, u.x - 25, u.y - 25, 50, 50);
         }
-
+*/
         if (gameFinished) {
             font.draw(batch, "TEAM " + winnerTeam + " WINS!", 500, 400);
         }
@@ -206,7 +191,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
         shape.begin(ShapeRenderer.ShapeType.Line);
 
-        for (Unit u : units) {
+        for (Unit u : gameState.getUnits()) {
             if (u.selected) {
                 shape.rect(u.x - 26, u.y - 26, 50, 50);
             }
@@ -214,11 +199,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
         shape.end();
 
-        int seconds = (int) ((System.currentTimeMillis() - startTime) / 1000);
-        int minutes = seconds / 60;
-        seconds %= 60;
 
-        timerLab.setText(minutes + " : " + seconds);
     }
 
     @Override
@@ -253,16 +234,12 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         return startTime;
     }
 
-    public GoldSystem getGoldSystem() {
-        return goldSystem;
-    }
-
     public Array<Unit> getUnits() {
-        return units;
+        return gameState.getUnits();
     }
 
     public Array<Castle> getCastles() {
-        return castles;
+        return gameState.getCastles();
     }
 
     public SelectionSystem getSelectionSystem() {
@@ -273,116 +250,18 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         return network;
     }
 
-    // --------------
-    // game rules function and keys to stop another systems
-    // --------------
-
-
-    // --------------
-    // UI
-    // --------------
-
-
-    private Table createTopBar() {
-        Table group = new Table();
-        group.setSize(viewport.getScreenWidth(), Math.round(0.1 * viewport.getScreenHeight()));
-        group.setPosition(0, Math.round(0.9 * viewport.getScreenHeight()));
-
-        // Title
-        group.add(new Label("Kingsfall", main.getSkin())).padLeft(30);
-
-        // Timer
-        timerLab = new Label("", main.getSkin());
-        group.add(timerLab).padLeft(15);
-
-        // Spacing
-        group.add().grow();
-
-        // Settings
-        TextButton settingsBtn = new TextButton("Settings", main.getSkin());
-        group.add(settingsBtn).padRight(30);
-
-        return group;
+    public GameState getGameState() {
+        return gameState;
+    }
+    public Skin getSkin() {
+        return main.getSkin();
     }
 
-    private Table createBottomBar() {
+    public int getUnitSkin(int team) {
+        return unitSkins[team];
+    }
 
-        Table group = new Table();
-        group.setSize(viewport.getScreenWidth(), Math.round(0.1 * viewport.getScreenHeight()));
-
-        // Buy Units
-        TextButton buyUnitBtn = new TextButton(String.format("Buy Unit - %s$", Unit.COST), main.getSkin());
-        buyUnitBtn.setBounds(20, 70, 120, 40);
-        buyUnitBtn.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-
-                // TODO team==index of castle but if mapsystem change... go to break
-                Castle c = CastleSystem.getCastleByTeam(castles, localteam);
-
-                if (goldSystem.requestPurchase(Unit.COST)) {
-                    Unit u = new Unit(c.x, c.y,c.team);
-
-                    u.targetX = c.x;
-                    u.targetY = c.y;
-
-                    units.add(u);
-                }
-            }
-        });
-        group.add(buyUnitBtn).padLeft(50);
-
-        // Spacing
-        group.add().grow();
-
-        // Gold
-        Label goldLab = new Label(String.format("%s $", goldSystem.getGold()), main.getSkin());
-        goldSystem.addGoldListener(new GoldSystem.GoldI() {
-            @Override
-            public void onGoldUpdate(int gold) {
-                goldLab.setText(gold + " $");
-            }
-        });
-        group.add(goldLab);
-
-        // Health Label
-        Label healthLab = new Label("Health: 100", main.getSkin());
-        group.add(healthLab).padLeft(50).padRight(50);
-
-
-
-        TextButton buyGoldMineBtn = new TextButton(String.format("Buy Goldmine - %s$", GoldMine.cost), main.getSkin());
-
-        Label goldMineLab = new Label("", main.getSkin());
-
-        goldMineLab.setPosition(40, 140);
-        buyGoldMineBtn.setBounds(40, 80, 130, 50);
-
-        buyGoldMineBtn.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-
-        if (goldMineSystem.hasGoldMine(getPlayerID())) {
-            goldMineLab.setText("Already owns Goldmine");
-            return;
-        }
-
-        if (goldMineSystem.buyGoldMine()) {
-            goldMineLab.setText("Goldmine owner");
-        } else {
-            goldMineLab.setText("Not enough gold");
-        }
-            }
-        });
-
-         //group.addActor(buyGoldMineBtn);
-         //group.addActor(goldMineLab);
-          group.add(buyGoldMineBtn);
-          group.add(goldMineLab);
-
-
-         return group;
-
-
+    public int getCastleSkin(int team) {
+        return castleSkins[team];
     }
 }
