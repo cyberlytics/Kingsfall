@@ -3,16 +3,16 @@ import json
 import websockets
 from user import User
 from game import Game
-from dbhandler import DBHandler
+from dbhandler import UserHandler
 from shop import Shop
 
 class Game_Server:
-    NUMBER_OF_PLAYERS = 5
+    NUMBER_OF_PLAYERS = 2
     def __init__(self):
         self.user_set = set()  
         self.users_in_lobby = set()  
         self.games = {}
-        self.db_handler = DBHandler()  
+        self.user_handler = UserHandler()  
 
     async def handler(self, websocket):
         user = User(websocket)
@@ -42,14 +42,14 @@ class Game_Server:
     async def process_action(self, user, action, data: dict):
         logged_in = user.logged_in
         if action == "login":
-            logged_in, message = self.db_handler.login(data.get("username"), data.get("password"))
+            logged_in, message = self.user_handler.login(data.get("username"), data.get("password"))
             if logged_in:
                 user.name = data.get("username")
             user.logged_in = logged_in
             await user.send_message(message)
         
         elif action == "register":
-            registered, message = self.db_handler.register(data)
+            registered, message = self.user_handler.register(data)
             logged_in = registered
             user.logged_in = logged_in
             await user.send_message(message)
@@ -74,9 +74,7 @@ class Game_Server:
                 asyncio.create_task(game.game_loop())
 
         elif action == "skin" and user.logged_in:
-            castle_bit_mask=int("".join(str(int(i in user.castle_skins)) for i in range(User.NUMBER_OF_CASTLESKINS-1,-1,-1)),2)
-            unit_bit_mask=int("".join(str(int(i in user.unit_skins)) for i in range(User.NUMBER_OF_CASTLESKINS-1,-1,-1)),2)
-            message = {"action" : "skin", "data" : {"castleSkins": castle_bit_mask, "unitSkins" : unit_bit_mask}}
+            message = self.user_handler.load_skins(user.username)
             await user.send_message(message)
 
         elif action == "lootbox" and user.logged_in:

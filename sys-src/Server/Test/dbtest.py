@@ -15,7 +15,7 @@ class TestDB(unittest.TestCase):
             "email": "example@domain.com",
             "password": "test1234"
         }
-        cls.db_handler.collection.delete_many({"username": cls.test_data["username"]})
+        cls.db_handler.collection.delete_many({"username": "newtestuser"})
 
     # Basics
     def test_db_connection(self):
@@ -62,13 +62,19 @@ class TestDB(unittest.TestCase):
     def test_db_login_failure(self):
         status, _ = self.db_handler.login(self.test_data["username"], "wrongpassword")
         self.assertFalse(status)
-
-    '''def test_change_pw(self):
+    
+    def test_change_pw(self):
         new_pw = "newpassword"
         status, m = self.db_handler.change_password(self.test_data["username"], 
                                                      self.test_data["password"], new_pw)
         print(m)
-        self.assertTrue(status)'''
+        self.assertTrue(status)
+
+    def test_change_username(self):
+        new_username = "newtestuser"
+        status, m = self.db_handler.change_username(self.test_data["username"], new_username)
+        print(m)
+        self.assertTrue(status)
     
     # Skins
     def test_default_skins(self):
