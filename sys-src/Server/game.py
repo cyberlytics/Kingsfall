@@ -25,6 +25,10 @@ class Game:
             while not self.players_messages.empty():
                 message = self.players_messages.get_nowait()
                 if message["action"] == "gold":
+                    if(player.gold_mines > 0):
+                        player.gold_amount += 2 * player.gold_mines
+                    else:
+                        player.gold_amount += 1
                     await self.multicast(message["user"],{"action": "gold", "data": {"type": "one", "player": message["user"].name, "amount": message["data"]["amount"]}})
                 self.players_messages.task_done()
             

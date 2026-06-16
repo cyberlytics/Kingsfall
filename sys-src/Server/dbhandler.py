@@ -34,6 +34,8 @@ class UserHandler(DBHandler):
     def __init__(self):
         super().__init__("users")
 
+
+    # Authentication
     def login(self, username, password):
         if not username or not password:
             return False, {"action": "login", "data": {"successful": False, "error": "Username and password are required."}}
@@ -70,11 +72,20 @@ class UserHandler(DBHandler):
             "skins": {
                 "castle": [0],
                 "unit": [0]
+            },
+            "stats" : {
+                "gamesPlayed": 0,
+                "gamesWon": 0,
+                "castlesDestroyed": 0,
+                "collectedSkins": 0,
+                "lootboxesOpened": 0
             }
         })
 
         return True, {"action": "register", "data": {"successful": True}}
     
+
+    # Account management
     def change_password(self, username, old_pw, new_pw):
         user = self.collection.find_one({"username": username})
         print(user, username)
@@ -98,6 +109,19 @@ class UserHandler(DBHandler):
         print(f"after {updated_user['username']}")
         return True, {"action": "change_username", "data": {"successful": True}}
     
+
+    # Statistics
+    def get_statistics(self, username):
+        user = self.collection.find_one({"username": username})
+        if user:
+            stats = user["stats"]
+            return dict(stats)
+        else:
+            return None
+        
+        
+
+    # Skins
     def load_skins(self, username):
         user = self.collection.find_one({"username": username})
         if user:
@@ -136,7 +160,7 @@ class UserHandler(DBHandler):
                 binary += "0"
         return int(binary, 2)
 
-    # Used for testing purposes only
+    # Testing
     def query(self, username):
         result = self.collection.find_one({"username": username})
         print(f"Query result: {result}")
