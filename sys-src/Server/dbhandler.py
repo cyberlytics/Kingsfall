@@ -137,9 +137,9 @@ class UserHandler(DBHandler):
         return int(binary, 2)
 
     # Used for testing purposes only
-    def query(self, data):
-        result = self.collection.find_one({"username": data["username"]})
-        print(f"Query result: {result}\nUsername: {data['username']}")
+    def query(self, username):
+        result = self.collection.find_one({"username": username})
+        print(f"Query result: {result}")
         if result is not None:
             return True
         return False

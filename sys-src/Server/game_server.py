@@ -39,47 +39,71 @@ class Game_Server:
         finally:
             self.handle_disconnect(user)
 
+    def process_login(self, user, data):
+        logged_in, message = self.user_handler.login(data.get("username"), data.get("password"))
+        if logged_in:
+            user.name = data.get("username")
+        user.logged_in = logged_in
+        return message
+    
+    def process_register(self, user, data):
+        registered, message = self.user_handler.register(data)
+        logged_in = registered
+        user.logged_in = logged_in
+        return message
+    
+    def process_start_game(self, user, data):
+        self.users_in_lobby.add(user)
+        castle_skin = data.get("castleSkin")
+        unit_skin = data.get("unitSkin")
+        user.init_game_settings(castle_skin,unit_skin)
+        if len(self.users_in_lobby) >= Game_Server.NUMBER_OF_PLAYERS:
+            match_players = list(self.users_in_lobby)[:]
+            game_id = f"{len(self.games)}"
+            counter = 0
+            for player in match_players:
+                self.users_in_lobby.remove(player)
+                player.start_game(counter,game_id)
+                counter+=1
+                
+            game = Game(match_players) 
+            
+            self.games[game_id] = game
+            asyncio.create_task(game.game_loop())
+
+    def process_skin(self, user):
+        message = self.user_handler.load_skins(user.name)
+        user.set_skins(self.user_handler.get_skins(user.name)["castle"], 
+                        self.user_handler.get_skins(user.name)["unit"])
+        return message
+    
+    def process_lootbox(self, user, data):
+        shop = Shop()
+        message = shop.handle(data.get("type"),user)
+        return message
+
+
     async def process_action(self, user, action, data: dict):
         logged_in = user.logged_in
+        message = None
+
         if action == "login":
-            logged_in, message = self.user_handler.login(data.get("username"), data.get("password"))
-            if logged_in:
-                user.name = data.get("username")
-            user.logged_in = logged_in
+            message = self.process_login(user, data)
             await user.send_message(message)
         
         elif action == "register":
-            registered, message = self.user_handler.register(data)
-            logged_in = registered
-            user.logged_in = logged_in
+            message = self.process_register(user, data)
             await user.send_message(message)
         
         elif action == "start_game" and user.logged_in:
-            self.users_in_lobby.add(user)
-            castle_skin = data.get("castleSkin")
-            unit_skin = data.get("unitSkin")
-            user.init_game_settings(castle_skin,unit_skin)
-            if len(self.users_in_lobby) >= Game_Server.NUMBER_OF_PLAYERS:
-                match_players = list(self.users_in_lobby)[:]
-                game_id = f"{len(self.games)}"
-                counter = 0
-                for player in match_players:
-                    self.users_in_lobby.remove(player)
-                    player.start_game(counter,game_id)
-                    counter+=1
-                    
-                game = Game(match_players) 
-                
-                self.games[game_id] = game
-                asyncio.create_task(game.game_loop())
+            self.process_start_game(user, data)
 
         elif action == "skin" and user.logged_in:
-            message = self.user_handler.load_skins(user.username)
+            message = self.process_skin(user, data)
             await user.send_message(message)
 
         elif action == "lootbox" and user.logged_in:
-            shop = Shop()
-            message = shop.handle(data.get("type"),user)
+            message = self.process_lootbox(user, data)
             await user.send_message(message)
 
         else:
