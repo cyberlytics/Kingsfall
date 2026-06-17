@@ -15,7 +15,7 @@ import site.kingsfall.ui.LoginScreen;
  * Login Page
  */
 public class Main extends Game implements Networkmanager.MessageI {
-    public static final int WIDTH = 1200, HEIGHT = 675;
+    public static final int WIDTH = 1200, HEIGHT = 1024;
     private static final String StartAction = "start";
 
     private Networkmanager networkmanager;

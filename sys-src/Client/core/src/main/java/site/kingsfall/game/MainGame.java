@@ -146,33 +146,28 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        stage.act();
-        ui.update();
-        stage.draw();
-
         interpolationSystem.update(gameState.getUnits());
+
+        Array<Unit> unitsToRender = new Array<>(gameState.getUnits());
+        Array<Castle> castlesToRender = new Array<>(gameState.getCastles());
+
         batch.setProjectionMatrix(viewport.getCamera().combined);
 
         batch.begin();
 
-        //draw skins
+        //-------------
+        //     MAP
+        //-------------
 
+        Texture map = Assets.getMapTexture();
+        if (map!= null){
 
-        // background
-        /*Texture map = Assets.getMapTexture();
-
-        if (map != null) {
-            batch.draw(
-                map,
-                0,
-                0,
-                Main.WIDTH,
-                Main.HEIGHT
-            );
+            batch.draw(map,0,0,1024,1024);
         }
-*/
-
-        for (Castle c : gameState.getCastles()) {
+        //-------------
+        //     Castle
+        //-------------
+        for (Castle c : castlesToRender) {
 
             Texture texture = Assets.getCastleTexture(getCastleSkin(c.team));
 
@@ -181,7 +176,11 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
                 batch.draw(texture, c.x-40, c.y-40, 80, 80);
             }
         }
-        for (Unit u : gameState.getUnits()) {
+
+        //-------------
+        //     Units
+        //-------------
+        for (Unit u : unitsToRender) {
 
             Texture tex = Assets.getUnitTexture(
                 u.state,
@@ -194,30 +193,33 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
                 batch.draw(tex, u.renderX - 25, u.renderY - 25, 50, 50);
             }
         }
-        /*for (Castle c : gameState.getCastles()) {
-            batch.draw(Assets.getCastleTexture(getCastleSkin(c.team)), c.x, c.y, 80, 80);
-        }
-
-        for (Unit u : gameState.getUnits()) {
-            Texture tex = Assets.getUnitTexture(u.state, getUnitSkin(u.team));
-            batch.draw(tex, u.x - 25, u.y - 25, 50, 50);
-        }
-*/
         if (gameFinished) {
             font.draw(batch, "TEAM " + winnerTeam + " WINS!", 500, 400);
         }
 
         batch.end();
 
+        //-------------
+        //     selection
+        //-------------
+
         shape.begin(ShapeRenderer.ShapeType.Line);
 
-        for (Unit u : gameState.getUnits()) {
+        for (Unit u : unitsToRender) {
             if (u.selected) {
                 shape.rect(u.renderX - 26, u.renderY - 26, 50, 50);
             }
         }
 
         shape.end();
+
+        //-------------
+        //     UI
+        //-------------
+
+        stage.act();
+        ui.update();
+        stage.draw();
 
 
     }

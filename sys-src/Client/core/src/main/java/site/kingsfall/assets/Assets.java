@@ -74,7 +74,7 @@ public class Assets {
         }
 
         //load map
-        map = new Texture("Map/MapNo5Castles.png"
+        map = new Texture("Map/big_map.png"
         );
 
     }
