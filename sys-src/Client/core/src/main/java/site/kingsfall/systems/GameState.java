@@ -13,23 +13,51 @@ public class GameState {
 
     public void updateUnits(Array<Unit> snapshotUnits) {
 
-        for(Unit newUnit : snapshotUnits) {
+
+        // remove dead units
+
+        for(int i = units.size - 1; i >= 0; i--) {
+
+            Unit current = units.get(i);
+
+            boolean exists = false;
+
+            for(Unit serverUnit : snapshotUnits) {
+
+                if(current.id == serverUnit.id){
+                    exists = true;
+                    break;
+                }
+            }
+
+
+            if(!exists){
+                units.removeIndex(i);
+            }
+        }
+
+
+
+        // update and add
+
+        for(Unit newUnit : snapshotUnits){
 
             Unit old = findUnit(newUnit.id);
 
-            if(old != null) {
 
-                // atualiza estado do servidor
+            if(old != null){
+
                 old.x = newUnit.x;
                 old.y = newUnit.y;
                 old.hp = newUnit.hp;
-                old.targetX = newUnit.targetX;
-                old.targetY = newUnit.targetY;
                 old.state = newUnit.state;
 
-            } else {
+            }
+            else{
 
-                // unidade nova
+                newUnit.renderX = newUnit.x;
+                newUnit.renderY = newUnit.y;
+
                 units.add(newUnit);
             }
         }

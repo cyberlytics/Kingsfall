@@ -146,10 +146,12 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        interpolationSystem.update(gameState.getUnits());
 
         Array<Unit> unitsToRender = new Array<>(gameState.getUnits());
         Array<Castle> castlesToRender = new Array<>(gameState.getCastles());
+
+        interpolationSystem.update(unitsToRender);
+
 
         batch.setProjectionMatrix(viewport.getCamera().combined);
 
@@ -202,7 +204,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         //-------------
         //     selection
         //-------------
-
+        shape.setProjectionMatrix(viewport.getCamera().combined);
         shape.begin(ShapeRenderer.ShapeType.Line);
 
         for (Unit u : unitsToRender) {
