@@ -10,6 +10,7 @@ import org.json.JSONObject;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
+import org.json.JSONArray;
 
 public class InputHandler extends InputAdapter {
 
@@ -56,14 +57,17 @@ public class InputHandler extends InputAdapter {
 
             if (selectedUnits.size == 0) return true;
 
-            JSONObject cmd = new JSONObject();
+            JSONArray unitIds = new JSONArray();
 
-            cmd.put("action", "game");
+            for (Integer id : selectedUnits) {
+                unitIds.put(id);
+            }
+
+            JSONObject cmd = new JSONObject();
+            cmd.put("action", "move");
 
             JSONObject data = new JSONObject();
-
-            data.put("type", "MOVE_UNIT");
-            data.put("unitIds", selectedUnits);
+            data.put("unitIds", unitIds);
             data.put("targetX", pos.x);
             data.put("targetY", pos.y);
 
