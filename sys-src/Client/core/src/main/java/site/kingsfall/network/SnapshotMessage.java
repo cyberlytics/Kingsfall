@@ -46,6 +46,9 @@ public class SnapshotMessage {
                 u.getInt("team")
             );
 
+            unit.renderX = unit.x;
+            unit.renderY = unit.y;
+
 
             unit.id = u.getInt("id");
 

@@ -49,6 +49,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
 
     private SelectionSystem selectionSystem;
+    private InterpolationSystem interpolationSystem;
 
     private Viewport viewport;
     private Stage stage;
@@ -103,6 +104,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
         gameState = new GameState();
         selectionSystem = new SelectionSystem();
+        interpolationSystem = new InterpolationSystem();
 
         ui = new GameUi(this);
         stage.addActor(ui);
@@ -148,9 +150,27 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         ui.update();
         stage.draw();
 
+        interpolationSystem.update(gameState.getUnits());
+        batch.setProjectionMatrix(viewport.getCamera().combined);
+
         batch.begin();
 
         //draw skins
+
+
+        // background
+        /*Texture map = Assets.getMapTexture();
+
+        if (map != null) {
+            batch.draw(
+                map,
+                0,
+                0,
+                Main.WIDTH,
+                Main.HEIGHT
+            );
+        }
+*/
 
         for (Castle c : gameState.getCastles()) {
 
@@ -158,7 +178,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
 
             if (texture != null) {
-                batch.draw(texture, c.x, c.y, 80, 80);
+                batch.draw(texture, c.x-40, c.y-40, 80, 80);
             }
         }
         for (Unit u : gameState.getUnits()) {
@@ -171,7 +191,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
 
             if (tex != null) {
-                batch.draw(tex, u.x - 25, u.y - 25, 50, 50);
+                batch.draw(tex, u.renderX - 25, u.renderY - 25, 50, 50);
             }
         }
         /*for (Castle c : gameState.getCastles()) {
@@ -193,7 +213,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
         for (Unit u : gameState.getUnits()) {
             if (u.selected) {
-                shape.rect(u.x - 26, u.y - 26, 50, 50);
+                shape.rect(u.renderX - 26, u.renderY - 26, 50, 50);
             }
         }
 
@@ -209,6 +229,13 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         font.dispose();
         stage.dispose();
     }
+
+    //display ohne stoerung wenn es change
+    @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height, true);
+    }
+
 
     public boolean canInput() {
         return !gameFinished;

@@ -10,7 +10,7 @@ public class Assets {
 
     private static HashMap<Integer, Texture> castles;
     private static HashMap<Integer, Texture[]> units;
-
+    private static Texture map;
 
     public static void load() {
       /*
@@ -47,7 +47,7 @@ public class Assets {
             }
         }
 
-// Load Units
+        // Load Units
         units = new HashMap<>();
 
         for (int i = 0; i < 10; i++) {
@@ -72,6 +72,10 @@ public class Assets {
             }
             units.put(i, texts);
         }
+
+        //load map
+        map = new Texture("Map/MapNo5Castles.png"
+        );
 
     }
 
@@ -105,5 +109,12 @@ public class Assets {
                 t.dispose();
             }
         }
+        if(map != null){
+            map.dispose();
+        }
+    }
+
+    public static Texture getMapTexture() {
+        return map;
     }
 }
