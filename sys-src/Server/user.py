@@ -1,6 +1,7 @@
 import websockets
 import json
 from player import Player
+from castle import Castle
 
 class User:
     NUMBER_OF_CASTLESKINS = 5
@@ -9,11 +10,11 @@ class User:
         self.socket = socket
         self.logged_in = False
         self.in_game = False
-        self.game_id = 0
+        self.game_id = None
         self.name = ""
         self.player = None
-        self.castle_skins = [0,3]
-        self.unit_skins = [0,3]
+        self.castle_skins = [0]
+        self.unit_skins = [0]
 
     async def send_message(self,message):
         await self.socket.send(json.dumps(message))
@@ -21,13 +22,16 @@ class User:
     async def disconect(self, reason):
         await self.socket.close(code=1000, reason=reason)
 
+    def set_skins(self, castle_skins, unit_skins):
+        self.castle_skins = castle_skins
+        self.unit_skins = unit_skins
+
     def init_game_settings(self, castle_skin, unit_skin):
         if(castle_skin not in self.castle_skins):
             castle_skin = self.castle_skins[0]
         if(unit_skin not in self.unit_skins):
             unit_skin = self.unit_skins[0]
         self.player = Player(castle_skin, unit_skin)
-        self.in_game = True
 
     def get_game_id(self):
         return self.player.game_id
@@ -35,15 +39,23 @@ class User:
     def get_player_id(self):
         return self.player.player_id
     
-    def start_game(self, player_id, game_id):
+    def start_game(self, player_id, game_id,castle_pos_x, castle_pos_y):
         self.player.player_id = player_id
-        self.player.game_id = game_id
+        self.game_id = game_id
+        self.in_game = True
+        self.player.castle = Castle(castle_pos_x,castle_pos_y,player_id)
     
     def get_castle_skin(self):
         return self.player.castle_skin
     
     def get_unit_skin(self):
         return self.player.unit_skin
+    
+    def get_units(self):
+        return self.player.units
+    
+    def add_units(self,units):
+        self.player.units.extend(units)
 
     
     

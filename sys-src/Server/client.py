@@ -30,9 +30,9 @@ async def simuliere_spieler(spieler_id):
 
 
             # Auf Antwort vom Server warten
-            antwort = await websocket.recv()
+            antwort = json.loads(await websocket.recv())
             print(f"[{name}] Server-Antwort auf Login: {antwort}")
-
+    
             await asyncio.sleep(1)
 
             # 2. Spiel starten (In die Lobby einreihen)
