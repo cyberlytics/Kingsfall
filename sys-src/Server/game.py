@@ -6,12 +6,14 @@ from unit import Unit
 from castle import Castle
 
 class Game:
+    UNIT_PRICE = 2
     def __init__(self, players):
         self.players = players 
         self.is_running = True
         self.players_messages = asyncio.Queue()
         self.number_of_players = len(players)
         self.combat = Combat()
+        self.last_unit_id = 0
 
     async def add_message(self, user, action, data):  
         await self.players_messages.put({
@@ -22,20 +24,21 @@ class Game:
 
     async def game_loop(self):
         for player in self.players:
-            await player.send_message({"action": "start" , "data":{"startTime" : time.time_ns() // 1000000,  "players" : self.number_of_players, "id" : player.get_player_id(), "unitSkins": ", ".join(str(player.get_unit_skin()) for player in self.players) , "castleSkins": ", ".join(str(player.get_castle_skin()) for player in self.players)}})
-
+            await player.send_message({"action": "start" , "data":{"startTime" : time.time_ns() // 1000000,  "players" : self.number_of_players, "id" : player.get_player_id(), "unitSkins": ",".join(str(player.get_unit_skin()) for player in self.players) , "castleSkins": ",".join(str(player.get_castle_skin()) for player in self.players)}})
+        tick_rate =0.5
         while self.is_running:
+            start_time =time.perf_counter()
             for player in self.players:
                 player.player.gold_amount+=1
-            await asyncio.sleep(1)
             while not self.players_messages.empty():
                 message = self.players_messages.get_nowait()
                 user = message["user"]
-                if message["action"] == "buy_unit":
+                if message["action"] == "buy_unit" and user.player.gold_amount >= self.UNIT_PRICE:
+                    user.player.gold_amount-=1
                     pos_x = user.player.castle.pos_x
                     pos_y = user.player.castle.pos_y
-                    amount_existing_units = len(user.player.units)
-                    user.player.units.append(Unit(amount_existing_units,pos_x,pos_y,pos_x,pos_y,user.player.player_id))
+                    user.player.units.append(Unit(self.last_unit_id,pos_x,pos_y,pos_x,pos_y,user.player.player_id))
+                    self.last_unit_id+=1
                 elif message["action"] == "move":
                     units = message["data"]["unitIds"]
                     target_x = message["data"]["targetX"]
@@ -50,19 +53,31 @@ class Game:
             for user in self.players:
                 all_castles.append(user.player.castle)
                 all_units+=user.player.units
-            killed_units, destroyed_castles = self.combat.update(all_units,all_castles)
-            await self.broadcast(self.build_snapshot_json(all_castles,all_units))
+            killed_units, destroyed_castles = self.combat.update(all_units,all_castles,tick_rate)
+            snapshot = self.build_snapshot_json(all_castles,all_units)
+            print(snapshot)
+            await self.broadcast(snapshot)
             if killed_units:
                 for player in self.players:
                     player.player.units=[i for i in player.player.units if i not in killed_units]
-
             if destroyed_castles:
                 for player in self.players:
                     if player.player.castle in destroyed_castles:
-                        await player.send_message({"action": "game_over"})
+                        await self.broadcast({"action": "game_over","data": {"player": player.player.player_id}})
                         player.player = None
                         player.game_id = None
                         player.in_game = False
+                        self.players.remove(player)
+            if len(self.players)==1:
+                await self.players[0].send_message({"action": "win"})
+                    
+
+            elapsed = time.perf_counter() -start_time
+            sleep_time =tick_rate -elapsed
+            if sleep_time > 0:
+                await asyncio.sleep(sleep_time)
+            else:
+                print("Tick zu langsam!")
 
 
     def build_snapshot_json(self, all_castles, all_units):

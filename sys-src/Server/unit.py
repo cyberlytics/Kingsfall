@@ -2,9 +2,9 @@ import math
 
 class Unit:
     def __init__(self,id,pos_x,pos_y,target_x, target_y, team):
-        self.damage = 10
+        self.damage = 5
         self.health = 10
-        self.speed = 10
+        self.speed = 100
         self.id = id
         self.has_attacked = False
         self.state = "DEFAULT"
