@@ -4,9 +4,9 @@ import org.junit.jupiter.api.Test;
 import site.kingsfall.network.Shop;
 
 public class ShopSystemTest {
-    /* @Test
+    @Test
     public void testHandleShop(){
-    assertEquals(Shop.getRequestedPath("/"), "/index.html");
+    assertEquals(Shop.checkRequestPath("/"), "/index.html");
     }
-    */
+    
 }

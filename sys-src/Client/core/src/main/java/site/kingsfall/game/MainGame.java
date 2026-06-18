@@ -169,6 +169,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
 
             if (tex != null) {
+                font.draw(batch,String.valueOf(u.hp),u.x,u.y + 20 );
                 batch.draw(tex, u.renderX - 25, u.renderY - 25, 50, 50);
             }
         }

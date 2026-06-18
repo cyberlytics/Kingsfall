@@ -1,17 +1,16 @@
 package site.kingsfall.network;
 
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
-import com.sun.net.httpserver.HttpServer;
-
-import java.awt.*;
+import java.awt.Desktop;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URL;
-import java.nio.file.Files;
+
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
 
 public class Shop {
     private static HttpServer server;
@@ -48,6 +47,16 @@ public class Shop {
         }
     }
 
+    public static String checkRequestPath(String  requestPath ){
+            if (requestPath.equals("/")) {
+                requestPath = "/index.html";
+                return requestPath;
+            }
+            else{
+                return"";
+            }
+    }
+
 
     static class FileHandler implements HttpHandler {
 
@@ -55,9 +64,7 @@ public class Shop {
         public void handle(HttpExchange exchange) throws IOException {
             String requestPath = exchange.getRequestURI().getPath();
 
-            if (requestPath.equals("/")) {
-                requestPath = "/index.html";
-            }
+            requestPath=checkRequestPath(requestPath);
 
             InputStream is = getClass().getResourceAsStream("/Shop" + requestPath);
 
