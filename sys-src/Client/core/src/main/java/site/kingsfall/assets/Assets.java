@@ -1,10 +1,11 @@
 package site.kingsfall.assets;
 
+import java.util.HashMap;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
-import site.kingsfall.entities.Unit;
 
-import java.util.HashMap;
+import site.kingsfall.entities.Unit;
 
 public class Assets {
 
@@ -73,9 +74,9 @@ public class Assets {
             units.put(i, texts);
         }
 
-        //load map
-        map = new Texture("Map/big_map.png"
-        );
+        //load map map = new Texture("Map/big_map.png");
+        map = new Texture("Map/MapNo2Castles.png");
+        
 
     }
 

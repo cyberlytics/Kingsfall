@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -24,8 +25,9 @@ import site.kingsfall.entities.Unit;
 import site.kingsfall.input.InputHandler;
 import site.kingsfall.network.Networkmanager;
 import site.kingsfall.network.SnapshotMessage;
-import site.kingsfall.systems.*;
-import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import site.kingsfall.systems.GameState;
+import site.kingsfall.systems.InterpolationSystem;
+import site.kingsfall.systems.SelectionSystem;
 import site.kingsfall.ui.GameUi;
 
 public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {   // ✅ FIX 1
@@ -149,6 +151,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
 
             if (texture != null) {
+                font.draw(batch,String.valueOf(c.hp),c.x,c.y + 40 );
                 batch.draw(texture, c.x-40, c.y-40, 80, 80);
             }
         }

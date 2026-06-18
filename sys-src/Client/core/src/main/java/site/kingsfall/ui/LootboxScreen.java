@@ -1,5 +1,7 @@
 package site.kingsfall.ui;
 
+import org.json.JSONObject;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
@@ -15,7 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import org.json.JSONObject;
+
 import site.kingsfall.Main;
 import site.kingsfall.assets.Assets;
 import site.kingsfall.entities.Unit;
@@ -47,6 +49,18 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
 
         main.getNetworkmanager().registerReceiver(ACTION, this);
     }
+        //Request LootBox Amount
+        public static JSONObject requestLootBoxAmount() {
+
+            JSONObject msg = new JSONObject();
+            msg.put("action", ACTION);
+
+            JSONObject data = new JSONObject();
+            data.put("type", "amount");
+
+            msg.put("data", data);
+            return msg;
+        }    
 
     @Override
     public void show() {
@@ -110,7 +124,7 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
 
         stage.addActor(group);
 
-        // Request LootBox Amount
+        /*Request LootBox Amount
         JSONObject msg = new JSONObject();
         msg.put("action", ACTION);
         JSONObject data = new JSONObject();
@@ -118,6 +132,10 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
         msg.put("data", data);
 
         main.getNetworkmanager().sendMsg(msg);
+        */
+
+        JSONObject msg =requestLootBoxAmount();
+        main.getNetworkmanager().sendMsg(msg);      
 
         Shop.start();
     }

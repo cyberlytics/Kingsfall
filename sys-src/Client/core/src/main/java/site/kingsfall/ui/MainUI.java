@@ -1,5 +1,7 @@
 package site.kingsfall.ui;
 
+import org.json.JSONObject;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
@@ -12,7 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import org.json.JSONObject;
+
 import site.kingsfall.Main;
 
 public class MainUI extends ScreenAdapter {
@@ -25,6 +27,20 @@ public class MainUI extends ScreenAdapter {
     public MainUI(Main main) {
         this.main = main;
     }
+
+    public static JSONObject creatStartMsg(int castleSkin,int unitSkin) {
+
+        JSONObject msg = new JSONObject();
+        msg.put("action", "start_game");
+
+        JSONObject data = new JSONObject();
+        data.put("castleSkin", castleSkin);
+        data.put("unitSkin", unitSkin);
+
+        msg.put("data", data);
+
+        return msg;
+    }    
 
     @Override
     public void show() {
@@ -47,14 +63,16 @@ public class MainUI extends ScreenAdapter {
             public void clicked(InputEvent event, float x, float y) {
                 joinBtn.setTouchable(Touchable.disabled);
                 joinBtn.setText("Joining...");
+                JSONObject msg= creatStartMsg( main.skinSelection[0], main.skinSelection[1]);
 
-                JSONObject msg = new JSONObject();
+                /*JSONObject msg = new JSONObject();
                 msg.put("action", "start_game");
 
                 JSONObject data = new JSONObject();
                 data.put("castleSkin", main.skinSelection[0]);
                 data.put("unitSkin", main.skinSelection[1]);
                 msg.put("data", data);
+                */
 
                 main.getNetworkmanager().sendMsg(msg);
             }

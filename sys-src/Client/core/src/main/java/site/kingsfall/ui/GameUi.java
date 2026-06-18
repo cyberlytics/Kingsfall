@@ -2,11 +2,11 @@ package site.kingsfall.ui;
 
 import org.json.JSONObject;
 
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 
 import site.kingsfall.entities.Unit;
 import site.kingsfall.game.MainGame;
@@ -38,18 +38,26 @@ public class GameUi extends Table {
         Table top = createTopBar();
         Table bottom = createBottomBar();
 
+        top();
 
         add(top)
             .expandX()
-            .top()
-            .fillX();
+            .fillX()
+            .left()
+            .padTop(15)
+            .padLeft(15);
+
+        row();
+
+        add()
+            .expandY();
 
         row();
 
         add(bottom)
             .expandX()
-            .bottom()
-            .fillX();
+            .fillX()
+            .padBottom(20);
     }
 
     public void update() {
@@ -79,11 +87,11 @@ public class GameUi extends Table {
     private Table createTopBar() {
 
         Table top = new Table();
-
-        top.add(new Label("Kingsfall", game.getSkin()));
+        top.left();
+        top.add(new Label("Kingsfall", game.getSkin())).pad(10);
         timerLab = new Label("0:00", game.getSkin());
 
-        top.add(timerLab).padLeft(20);
+        top.add(timerLab);
 
         return top;
     }
@@ -114,7 +122,8 @@ public class GameUi extends Table {
 
         bottom.add(buyUnit).padLeft(50);
         goldLab = new Label("0 $", game.getSkin());
-        bottom.add(goldLab).expandX().right();
+        bottom.add().expandX();
+        bottom.add(goldLab).padRight(20).right();
 
         return bottom;
     }

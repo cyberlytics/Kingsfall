@@ -1,15 +1,21 @@
 package site.kingsfall.ui;
 
+import org.json.JSONObject;
+
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import org.json.JSONObject;
+
 import site.kingsfall.Main;
 import site.kingsfall.network.Networkmanager;
 
@@ -29,6 +35,16 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
         main.getNetworkmanager().registerReceiver("register", this);
     }
 
+    public static boolean passwordsMatch (String pw1,String pw2) {
+        if (pw1.equals(pw2)){
+            return true;
+        }
+        else{
+            return false;
+        }
+    }
+    
+
     @Override
     public void show() {
         viewport = new FitViewport(Main.WIDTH, Main.HEIGHT);
@@ -44,7 +60,7 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 main.messageReceived(new JSONObject(String.format(
-                    "{'data': {'startTime': %s, 'players': 6, 'id': 0, 'unitSkins': '0,0,0,0,0,0', 'castleSkins': '0,0,0,0,0,0'}}"
+                    "{'data': {'startTime': %s, 'players': 5, 'id': 0, 'unitSkins': '0,0,0,0,0', 'castleSkins': '0,0,0,0,0'}}"
                     , System.currentTimeMillis())));
             }
         });
@@ -89,6 +105,42 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
         }
     }
 
+    public static String getMsg(JSONObject msg){
+         msg = msg.getJSONObject("data");
+         if(!msg.getBoolean("successful")) {
+            return msg.getString("error");
+         }
+
+         else{
+            return String.valueOf(msg.getBoolean("successful"));
+         }
+    }
+
+        public static JSONObject creatLoginMsg(String name, String password) {
+
+        JSONObject msg = new JSONObject();
+        msg.put("action", ACTION);
+        JSONObject data = new JSONObject();
+        data.put("username", name);
+        data.put("password", password);
+        msg.put("data", data);
+
+        return msg;
+    }
+
+        public static JSONObject creatRegisterMsg(String regName, String regPassword) {
+
+            JSONObject msg = new JSONObject();
+            msg.put("action", "register");
+            JSONObject data = new JSONObject();
+            data.put("username", regName);
+            data.put("password", regPassword);
+            data.put("register", true);
+            msg.put("data", data);
+
+        return msg;
+    }    
+
 
     @Override
     public void render(float delta) {
@@ -115,6 +167,7 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
     // -----------------
 
     private Table createLogin() {
+
         float width = .3f * Main.HEIGHT;
         float height = .08f * Main.HEIGHT;
         float pad = .05f * Main.HEIGHT;
@@ -145,12 +198,14 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
         loginBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                JSONObject msg = new JSONObject();
+                /*JSONObject msg = new JSONObject();
                 msg.put("action", ACTION);
                 JSONObject data = new JSONObject();
                 data.put("username", nameInp.getText());
                 data.put("password", pwInp.getText());
                 msg.put("data", data);
+                */
+               JSONObject msg =creatLoginMsg(nameInp.getText(),pwInp.getText());
 
                 main.getNetworkmanager().sendMsg(msg);
             }
@@ -199,14 +254,18 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
         registerBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (pw2Inp.getText().equals(pwInp.getText())) {
+                //pw2Inp.getText().equals(pwInp.getText())
+                if (passwordsMatch(pw2Inp.getText(),pwInp.getText() )) {
+                    /* 
                     JSONObject msg = new JSONObject();
                     msg.put("action", "register");
                     JSONObject data = new JSONObject();
                     data.put("username", nameInp.getText());
-                    data.put("password", pwInp.getText());
+                    data.put("password", nameInp.getText());
                     data.put("register", true);
                     msg.put("data", data);
+                    */
+                   JSONObject msg= creatRegisterMsg(nameInp.getText(), pwInp.getText());
 
                     main.getNetworkmanager().sendMsg(msg);
                 } else {
