@@ -1,5 +1,6 @@
 package site.kingsfall.entities;
 
+// TODO Delete ?
 public class GoldMine {
 
     public static final int cost = 350;

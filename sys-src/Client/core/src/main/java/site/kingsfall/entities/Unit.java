@@ -19,15 +19,12 @@ public class Unit {
     // UI ONLY (client)
     public boolean selected = false;
 
-    public static final float SIZE = 8f;
-    public static final float HITBOX = 8f;
-    public static final int COST = 100;
+    public static final int COST = 20;
 
     public enum State {
         IDLE,
         MOVING,
-        ATTACKING,
-        DEAD
+        ATTACKING
     }
 
     public Unit(float x, float y, int team) {
@@ -38,5 +35,7 @@ public class Unit {
         // not teleport by start
         this.renderX = x;
         this.renderY = y;
+        targetX = x;
+        targetY = y;
     }
 }

@@ -80,6 +80,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         viewport = new FitViewport(Main.WIDTH, Main.HEIGHT);
         stage = new Stage(viewport);
         shape = new ShapeRenderer();
+        shape.setProjectionMatrix(viewport.getCamera().combined);
         batch = new SpriteBatch();
         batch.setProjectionMatrix(viewport.getCamera().combined);
         font = new BitmapFont();
@@ -126,7 +127,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         Array<Unit> unitsToRender = new Array<>(gameState.getUnits());
         Array<Castle> castlesToRender = new Array<>(gameState.getCastles());
 
-        interpolationSystem.update(unitsToRender);
+        interpolationSystem.update(unitsToRender, delta);
         batch.begin();
 
         //-------------
@@ -177,7 +178,6 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         //-------------
         //     selection
         //-------------
-        shape.setProjectionMatrix(viewport.getCamera().combined);
         shape.begin(ShapeRenderer.ShapeType.Line);
 
         for (Unit u : unitsToRender) {

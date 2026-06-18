@@ -6,6 +6,7 @@ import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.utils.Array;
 import org.json.JSONObject;
 
+import site.kingsfall.Main;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
@@ -40,7 +41,7 @@ public class InputHandler extends InputAdapter {
             dragStartY = world.y;
         }
 
-        if (button == Input.Buttons.RIGHT) {
+        if (button == Input.Buttons.RIGHT && isInWorld(world)) {
 
             Array<Integer> selectedUnits = new Array<>();
 
@@ -105,5 +106,13 @@ public class InputHandler extends InputAdapter {
         }
 
         return true;
+    }
+
+
+    /**
+     * @return whether the vector is inside the World box
+     */
+    private boolean isInWorld(Vector2 vector) {
+        return vector.x >= 0 && vector.y >= 0 && vector.x <= Main.WIDTH && vector.y <= Main.HEIGHT;
     }
 }
