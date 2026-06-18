@@ -1,6 +1,5 @@
 package site.kingsfall.input;
 
-import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input;
 import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.math.Vector2;
@@ -26,16 +25,13 @@ public class InputHandler extends InputAdapter {
     }
 
     private Vector2 toWorld(int screenX, int screenY) {
-        return new Vector2(
-            screenX,
-            Gdx.graphics.getHeight() - screenY
-        );
+        return game.getViewport().unproject(new Vector2(screenX, screenY));
     }
 
     @Override
     public boolean touchDown(int screenX, int screenY, int pointer, int button) {
 
-        if (!game.canInput()) return false;
+        if (game.isFinished()) return false;
 
         Vector2 world = toWorld(screenX, screenY);
 
@@ -45,12 +41,11 @@ public class InputHandler extends InputAdapter {
         }
 
         if (button == Input.Buttons.RIGHT) {
-            Vector2 pos = world;
 
             Array<Integer> selectedUnits = new Array<>();
 
             for (Unit u : game.getUnits()) {
-                if (u.selected && u.team == game.getLocalTeam()) {
+                if (u.selected && u.team == game.getPlayerID()) {
                     selectedUnits.add(u.id);
                 }
             }
@@ -68,8 +63,8 @@ public class InputHandler extends InputAdapter {
 
             JSONObject data = new JSONObject();
             data.put("unitIds", unitIds);
-            data.put("targetX", pos.x);
-            data.put("targetY", pos.y);
+            data.put("targetX", world.x);
+            data.put("targetY", world.y);
 
             cmd.put("data", data);
 
@@ -96,7 +91,7 @@ public class InputHandler extends InputAdapter {
                 game.getUnits(),
                 endX,
                 endY,
-                game.getLocalTeam()
+                game.getPlayerID()
             );
 
         } else {
@@ -105,7 +100,7 @@ public class InputHandler extends InputAdapter {
                 game.getUnits(),
                 dragStartX, dragStartY,
                 endX, endY,
-                game.getLocalTeam()
+                game.getPlayerID()
             );
         }
 

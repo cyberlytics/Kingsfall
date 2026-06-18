@@ -20,13 +20,7 @@ public class SnapshotMessage {
 
 
     public void applyTo(GameState gameState) {
-
-        System.out.println("Snapshot recebido:");
-        System.out.println(data.toString(4));
-
-
         JSONObject snapshot = data.getJSONObject("data");
-
 
         Array<Unit> units = new Array<>();
         Array<Castle> castles = new Array<>();

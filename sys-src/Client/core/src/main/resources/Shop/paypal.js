@@ -9,7 +9,7 @@ const paypalButtons = window.paypal.Buttons({
    async createOrder() {
         amount = document.getElementById("amount").value
         try {
-            const response = await fetch("/orders", {
+            const response = await fetch("https://shop.kingsfall.site/api/orders", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -45,7 +45,7 @@ const paypalButtons = window.paypal.Buttons({
    async onApprove(data, actions) {
         try {
             const response = await fetch(
-                `/orders/${data.orderID}/capture`,
+                `https://shop.kingsfall.site/api/orders/${data.orderID}/capture`,
                 {
                     method: "POST",
                     headers: {

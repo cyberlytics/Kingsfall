@@ -15,13 +15,12 @@ import site.kingsfall.ui.LoginScreen;
  * Login Page
  */
 public class Main extends Game implements Networkmanager.MessageI {
-    public static final int WIDTH = 1200, HEIGHT = 1024;
+    public static final int WIDTH = 1200, HEIGHT = 675;
     private static final String StartAction = "start";
 
     private Networkmanager networkmanager;
     private MainGame game;
     private Skin skin;
-    private GameConfig config;
 
     public int[] skinSelection;
 
@@ -58,21 +57,10 @@ public class Main extends Game implements Networkmanager.MessageI {
 
         int players = datamsg.getInt("players");
 
-        config = new GameConfig(players, 1);
-
-        int playerID = datamsg.getInt("id");
-
-        // TEMPORARY (no server)
-        int localteam = playerID;
-
         Gdx.app.postRunnable(() -> {
-            game = new MainGame(this, datamsg, localteam);
+            game = new MainGame(this, datamsg);
             setScreen(game);
         });
-    }
-
-    public GameConfig getConfig() {
-        return config;
     }
 
 

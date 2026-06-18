@@ -1,4 +1,4 @@
-package site.kingsfall.systems;
+package site.kingsfall.ui;
 
 import org.json.JSONObject;
 
@@ -9,7 +9,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 
 import site.kingsfall.entities.Unit;
-import site.kingsfall.entities.Castle;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
 import site.kingsfall.systems.GameState;
@@ -62,7 +61,7 @@ public class GameUi extends Table {
 
     private void updateGold() {
 
-        goldLab.setText(gameState.getGold(game.getLocalTeam()) + " $");
+        goldLab.setText(gameState.getGold(game.getPlayerID()) + " $");
     }
 
 

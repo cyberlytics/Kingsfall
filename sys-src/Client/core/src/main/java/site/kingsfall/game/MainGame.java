@@ -12,12 +12,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.Array;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -31,6 +26,7 @@ import site.kingsfall.network.Networkmanager;
 import site.kingsfall.network.SnapshotMessage;
 import site.kingsfall.systems.*;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import site.kingsfall.ui.GameUi;
 
 public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {   // ✅ FIX 1
 
@@ -43,10 +39,8 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
     private GameState gameState;
     private GameUi ui;
 
-
-    private int[] unitSkins;
-    private int[] castleSkins;
-
+    private final int[] unitSkins;
+    private final int[] castleSkins;
 
     private SelectionSystem selectionSystem;
     private InterpolationSystem interpolationSystem;
@@ -57,19 +51,17 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
     private SpriteBatch batch;
     private BitmapFont font;
 
-    private int localteam;
     private boolean gameFinished = false;
     private int winnerTeam = -1;
 
     // =========================
     // CONSTRUCTOR
     // =========================
-    public MainGame(Main main, JSONObject startMsg, int localteam) {
+    public MainGame(Main main, JSONObject startMsg) {
         this.main = main;
         this.playerID = startMsg.getInt("id");
-        this.players = main.getConfig().getTotalPlayers();
+        this.players = startMsg.getInt("players");
         this.startTime = startMsg.getLong("startTime");
-        this.localteam = localteam;
         this.network = main.getNetworkmanager();
 
         unitSkins = Arrays.stream(startMsg.getString("unitSkins").split(","))
@@ -78,17 +70,6 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         castleSkins = Arrays.stream(startMsg.getString("castleSkins").split(","))
             .mapToInt(Integer::parseInt).toArray();
 
-        //TODO DEBUG JUST TO CHECK SKINS -REMOVE LATER
-        System.out.println(
-            "Unit skins: " +
-                Arrays.toString(unitSkins)
-        );
-
-        System.out.println(
-            "Castle skins: " +
-                Arrays.toString(castleSkins)
-        );
-        //----------------------------------------------------
     }
 
     // =========================
@@ -100,6 +81,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         stage = new Stage(viewport);
         shape = new ShapeRenderer();
         batch = new SpriteBatch();
+        batch.setProjectionMatrix(viewport.getCamera().combined);
         font = new BitmapFont();
 
         gameState = new GameState();
@@ -117,7 +99,6 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         InputHandler inputHandler = new InputHandler(this);
         Gdx.input.setInputProcessor(new InputMultiplexer(stage, inputHandler));
 
-
     }
 
     // =========================
@@ -133,28 +114,19 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         snapshot.applyTo(gameState);
     }
 
-    // =========================
-    // APPLY SNAPSHOT (FIX 2)
-    // =========================
 
     // =========================
     // RENDER
     // =========================
     @Override
     public void render(float delta) {
-
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
-
 
         Array<Unit> unitsToRender = new Array<>(gameState.getUnits());
         Array<Castle> castlesToRender = new Array<>(gameState.getCastles());
 
         interpolationSystem.update(unitsToRender);
-
-
-        batch.setProjectionMatrix(viewport.getCamera().combined);
-
         batch.begin();
 
         //-------------
@@ -162,9 +134,10 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         //-------------
 
         Texture map = Assets.getMapTexture();
-        if (map!= null){
-
-            batch.draw(map,0,0,1024,1024);
+        if (map != null){
+            int padding = 10;
+            int size = Main.HEIGHT - 2 * padding;
+            batch.draw(map, (Main.WIDTH - size) / 2f , padding, size, size);
         }
         //-------------
         //     Castle
@@ -223,7 +196,6 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         ui.update();
         stage.draw();
 
-
     }
 
     @Override
@@ -241,20 +213,14 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
     }
 
 
-    public boolean canInput() {
-        return !gameFinished;
+    public boolean isFinished() {
+        return gameFinished;
     }
-
-    // UI methods remain unchanged (TOP BAR / BOTTOM BAR)
 
 
     // Getter
     public int getPlayerID() {
         return playerID;
-    }
-
-    public int getLocalTeam() {
-        return localteam;
     }
 
     public int getPlayers() {
@@ -284,6 +250,9 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
     public GameState getGameState() {
         return gameState;
     }
+
+    public Viewport getViewport() {return viewport;}
+
     public Skin getSkin() {
         return main.getSkin();
     }
