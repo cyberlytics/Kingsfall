@@ -2,10 +2,9 @@ from flask import Flask, render_template, request, jsonify
 from pymongo import MongoClient
 import bcrypt
 from datetime import datetime
-from abc import ABC
 
 '''
-user-collection structure:
+collection structure:
 
 {
     username: "",
@@ -20,7 +19,7 @@ user-collection structure:
 }
 '''
 
-class DBHandler(ABC):
+class DBHandler():
 
     def __init__(self, collection):
         self.app = Flask(__name__)
@@ -59,7 +58,8 @@ class UserHandler(DBHandler):
         elif len(password) < 8:
             return False, {"action": "register", "data": {"successful": False, "error": "Password must be at least 8 characters long."}}
         elif len(username) < 3 or len(username) > 25:
-            return False, {"action": "register", "data": {"successful": False, "error": "Username must be between 3 and 25 characters long."}}
+            return False, {"status": "error", "message": "Username must be between 3 and 25 characters long."}
+
 
         if self.collection.find_one({"username": username }):
             return False, {"action": "register", "data": {"successful": False, "error": "User already exists."}}
@@ -167,4 +167,3 @@ class UserHandler(DBHandler):
         if result is not None:
             return True
         return False
-

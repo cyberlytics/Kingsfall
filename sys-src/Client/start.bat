@@ -1,3 +1,0 @@
-call gradlew run
-
-pause
