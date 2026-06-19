@@ -74,7 +74,8 @@ class UserHandler(DBHandler):
             "stats" : {
                 "gamesPlayed": 0,
                 "gamesWon": 0,
-                "castlesDestroyed": 0,
+                "unitsDeveloped": 0,
+                "goldSpent": 0,
                 "collectedSkins": 0,
                 "lootboxesOpened": 0
             }
@@ -116,13 +117,39 @@ class UserHandler(DBHandler):
             return dict(stats)
         else:
             return None
+
+    def update_statistics_game(self, username, won_game, units, gold):
+        user = self.collection.find_one({"username": username})
+        if not user:
+            return False
         
+        stats = user["stats"]
+        stats["gamesPlayed"] += 1
+        if won_game:
+            stats["gamesWon"] += 1
+        stats["unitsDeveloped"] += units
+        stats["goldSpent"] += gold
+
+        self.collection.update_one({"username": username}, {"$set": {"stats": stats}}) 
+
+    def update_statistics_lootbox(self, username, skin_received):
+        user = self.collection.find_one({"username": username})
+        if not user:
+            return False
+        
+        stats = user["stats"]
+        stats["lootboxesOpened"] += 1
+        if skin_received:
+            stats["collectedSkins"] += 1
+
+        self.collection.update_one({"username": username}, {"$set": {"stats": stats}}) 
         
 
     # Skins
     def load_skins(self, username):
         user = self.collection.find_one({"username": username})
-        if user:
+        print(username, user["username"])
+        if "skins" in user:
             return {"action": "skin", "data": {"castleSkins": self.encode_skins(user["skins"]["castle"]), 
                                                "unitSkins": self.encode_skins(user["skins"]["unit"])}}
         else:

@@ -64,11 +64,17 @@ class Game:
                 for player in self.players:
                     if player.player.castle in destroyed_castles:
                         await self.broadcast({"action": "game_over","data": {"player": player.player.player_id}})
+                        player.update_statistics(False, 
+                                                 len(player.player.units), 
+                                                 player.player.gold_amount)
                         player.player = None
                         player.game_id = None
                         player.in_game = False
                         self.players.remove(player)
             if len(self.players)==1:
+                self.players[0].update_statistics(True, 
+                                                  len(self.players[0].player.units), 
+                                                  self.players[0].player.gold_amount)
                 await self.players[0].send_message({"action": "win"})
                     
 

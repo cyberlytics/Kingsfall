@@ -14,16 +14,23 @@ class Shop:
             item = {"group": 0, "id" : 0}
             item["group"] = random.randint(0,1)
 
-            if(item["group"]==0):
-                not_received_skins = [i for i in range(User.NUMBER_OF_CASTLESKINS) if i not in user.castle_skins]
-                if not_received_skins:
-                    item["id"] = random.choice(not_received_skins)
-                    user.castle_skins.append(item["id"])
-            elif(item["group"]==1):
-                not_received_skins = [i for i in range(User.NUMBER_OF_UNITSKINS) if i not in user.unit_skins]
-                if not_received_skins:
-                    item["id"] = random.choice(not_received_skins)
-                    user.unit_skins.append(item["id"])
+            if item["group"]==0:
+                skin_type = "castle"
+                max_skins = User.NUMBER_OF_CASTLESKINS
+                owned_skins = user.castle_skins
+            else:
+                skin_type = "unit"
+                max_skins = User.NUMBER_OF_UNITSKINS
+                owned_skins = user.unit_skins
+
+            not_received_skins = [i for i in range(max_skins) if i not in owned_skins]
+            if not_received_skins:
+                item["id"] = random.choice(not_received_skins)
+                user.update_skins(skin_type, item["id"])
+                user.dbhandler.update_statistics_lootbox(user.name, True)
+            else:
+                user.dbhandler.update_statistics_lootbox(user.name, False)
+                
             message = {"action": "lootbox", "data": {"type": "open", "group": item["group"], "id": item["id"]}}
             
         

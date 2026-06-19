@@ -2,6 +2,7 @@ import websockets
 import json
 from player import Player
 from castle import Castle
+from dbhandler import UserHandler
 
 class User:
     NUMBER_OF_CASTLESKINS = 5
@@ -12,9 +13,10 @@ class User:
         self.in_game = False
         self.game_id = None
         self.name = ""
+        self.dbhandler = UserHandler()
         self.player = None
-        self.castle_skins = [0]
-        self.unit_skins = [0]
+        self.castle_skins = self.dbhandler.get_skins(self.name)["castle"]
+        self.unit_skins = self.dbhandler.get_skins(self.name)["unit"]
 
     async def send_message(self,message):
         await self.socket.send(json.dumps(message))
@@ -22,9 +24,12 @@ class User:
     async def disconect(self, reason):
         await self.socket.close(code=1000, reason=reason)
 
-    def set_skins(self, castle_skins, unit_skins):
-        self.castle_skins = castle_skins
-        self.unit_skins = unit_skins
+    def update_skins(self, type, skin):
+        self.dbhandler.add_skin(self.name, type, skin)
+        self.castle_skins.append(skin)
+
+    def update_statistics(self, won_game, castles_destroyed):
+        self.dbhandler.update_statistics_game(self.name, won_game, castles_destroyed)
 
     def init_game_settings(self, castle_skin, unit_skin):
         if(castle_skin not in self.castle_skins):

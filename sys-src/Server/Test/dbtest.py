@@ -88,8 +88,48 @@ class TestDB(unittest.TestCase):
         self.assertEqual(castle_skin, 1)
         self.assertEqual(unit_skin, 1)
 
+    # Stats
+    def test_n_default_stats(self):
+        stats = self.db_handler.get_statistics("newtestuser")
+        expected_stats = {
+            "gamesPlayed": 0,
+            "gamesWon": 0,
+            "unitsDeveloped": 0,
+            "goldSpent": 0,
+            "collectedSkins": 0,
+            "lootboxesOpened": 0
+        }
+        self.assertEqual(stats, expected_stats)
+
+    def test_o_update_stats_game(self):
+        # game won
+        self.db_handler.update_statistics_game("newtestuser", True, 5, 10)
+        stats = self.db_handler.get_statistics("newtestuser")
+        expected_stats = {
+            "gamesPlayed": 1,
+            "gamesWon": 1,
+            "unitsDeveloped": 5,
+            "goldSpent": 10,
+            "collectedSkins": 0,
+            "lootboxesOpened": 0
+        }
+        self.assertEqual(stats, expected_stats)
+
+        # game lost
+        self.db_handler.update_statistics_game("newtestuser", False, 3, 5)
+        stats = self.db_handler.get_statistics("newtestuser")
+        expected_stats = {
+            "gamesPlayed": 2,
+            "gamesWon": 1,
+            "unitsDeveloped": 8,
+            "goldSpent": 15,
+            "collectedSkins": 0,
+            "lootboxesOpened": 0
+        }
+        self.assertEqual(stats, expected_stats)
+
     # Deletion
-    def test_n_delete_user(self):
+    def test_p_delete_user(self):
         self.db_handler.collection.delete_many({"username": "newtestuser"})
         status = self.db_handler.query("newtestuser")
         self.assertFalse(status)

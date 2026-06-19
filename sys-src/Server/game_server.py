@@ -70,8 +70,6 @@ class Game_Server:
 
     def process_skin(self, user):
         message = self.user_handler.load_skins(user.name)
-        user.set_skins(self.user_handler.get_skins(user.name)["castle"], 
-                        self.user_handler.get_skins(user.name)["unit"])
         return message
 
     async def handler(self, websocket):
