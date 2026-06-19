@@ -1,12 +1,10 @@
 import asyncio
 import time
-import itertools
 from combat import Combat
 from unit import Unit
-from castle import Castle
+
 
 class Game:
-    UNIT_PRICE = 2
     def __init__(self, players):
         self.players = players 
         self.is_running = True
@@ -33,8 +31,8 @@ class Game:
             while not self.players_messages.empty():
                 message = self.players_messages.get_nowait()
                 user = message["user"]
-                if message["action"] == "buy_unit" and user.player.gold_amount >= self.UNIT_PRICE:
-                    user.player.gold_amount-=1
+                if message["action"] == "buy_unit" and user.player.gold_amount >= Unit.UNIT_PRICE:
+                    user.player.gold_amount-=Unit.UNIT_PRICE
                     pos_x = user.player.castle.pos_x
                     pos_y = user.player.castle.pos_y
                     user.player.units.append(Unit(self.last_unit_id,pos_x,pos_y,pos_x,pos_y,user.player.player_id))
@@ -45,12 +43,13 @@ class Game:
                     target_y = message["data"]["targetY"]
                     for unit in user.get_units():
                         if unit.id in units:
-                            unit.target_x = target_x
-                            unit.target_y = target_y
+                            unit.set_target(target_x,target_y)
                 self.players_messages.task_done()
+
             all_units=[]
             all_castles=[]
             for user in self.players:
+                user.player.update_gold_mines()
                 all_castles.append(user.player.castle)
                 all_units+=user.player.units
             killed_units, destroyed_castles = self.combat.update(all_units,all_castles,tick_rate)
@@ -88,6 +87,8 @@ class Game:
                     "id": unit.id,
                     "x": float(unit.pos_x),
                     "y": float(unit.pos_y),
+                    "targetX": float(unit.target_x),
+                    "targetY": float(unit.target_y),
                     "hp": unit.health,
                     "team": unit.team, 
                     "state": unit.state

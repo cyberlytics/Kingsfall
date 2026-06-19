@@ -14,11 +14,10 @@ class Game_Server:
         self.users_in_lobby = set()  
         self.games = {}
         self.castle_positions = [
-            (512,150),
-            (850,400),
-            (720,800),
-            (300,800),
-            (170,400)
+            (40,40),
+            (245,245),
+            (40,245),
+            (245,40)
         ]
         self.user_handler = UserHandler()  
 
