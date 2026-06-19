@@ -13,7 +13,13 @@ class Game_Server:
         self.user_set = set()  
         self.users_in_lobby = set()  
         self.games = {}
-        self.castle_positions = [(40, 250),(240, 40),(40, 40),(150, 160),(240, 250)]
+        self.castle_positions = [
+            (512,150),
+            (850,400),
+            (720,800),
+            (300,800),
+            (170,400)
+        ]
         self.user_handler = UserHandler()  
 
     def handle_disconnect(self, user):

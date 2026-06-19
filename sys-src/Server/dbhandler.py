@@ -11,17 +11,13 @@ collection structure:
     email: "",
     password: "",
     init_login: datetime,
-    last_login: datetime,
-    skins: {
-        castle: [0,1,2],
-        unit: [0,1,2]
-        }
+    last_login: datetime
 }
 '''
 
-class DBHandler():
+class DBHandler:
 
-    def __init__(self, collection):
+    def __init__(self,collection):
         self.app = Flask(__name__)
         self.client = MongoClient("mongodb+srv://admin:pal3yCN0sxsUufiW@kingsfall-db.0oezuqu.mongodb.net/")
         self.db = self.client["kingsfall-db"]
@@ -63,6 +59,8 @@ class UserHandler(DBHandler):
 
         if self.collection.find_one({"username": username }):
             return False, {"action": "register", "data": {"successful": False, "error": "User already exists."}}
+
+
 
         hashed_password = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
         self.collection.insert_one({
