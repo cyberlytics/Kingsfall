@@ -79,7 +79,7 @@ public class GameUi extends Table {
         int seconds = (int)((System.currentTimeMillis() - game.getStartTime()) / 1000);
         int minutes = seconds / 60;
         seconds %= 60;
-        timerLab.setText(minutes + " : " + seconds);
+        timerLab.setText(String.format("%s : %02d", minutes, seconds));
     }
 
 

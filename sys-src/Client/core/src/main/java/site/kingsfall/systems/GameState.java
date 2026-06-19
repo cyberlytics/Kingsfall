@@ -4,10 +4,12 @@ import com.badlogic.gdx.utils.Array;
 import site.kingsfall.entities.Castle;
 import site.kingsfall.entities.Unit;
 
+/**
+ * Provides information about Units and Castles ingame
+ */
 public class GameState {
 
-    //information abou all units and castles in game
-    private Array<Unit> units = new Array<>();
+    private final Array<Unit> units = new Array<>();
     private Array<Castle> castles = new Array<>();
 
 
@@ -49,6 +51,8 @@ public class GameState {
 
                 old.x = newUnit.x;
                 old.y = newUnit.y;
+                old.targetX = newUnit.targetX;
+                old.targetY = newUnit.targetY;
                 old.hp = newUnit.hp;
                 old.state = newUnit.state;
 

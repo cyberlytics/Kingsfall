@@ -2,6 +2,7 @@ package site.kingsfall.game;
 
 import java.util.Arrays;
 
+import com.badlogic.gdx.graphics.Color;
 import org.json.JSONObject;
 
 import com.badlogic.gdx.Gdx;
@@ -123,6 +124,9 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
     // =========================
     @Override
     public void render(float delta) {
+        final Color playerColor = Color.BLUE;
+        final Color enemyColor = Color.RED;
+
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
@@ -151,7 +155,8 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
 
             if (texture != null) {
-                font.draw(batch,String.valueOf(c.hp),c.x,c.y + 40 );
+                font.setColor(c.team == playerID ? playerColor : enemyColor);
+                font.draw(batch, String.valueOf(c.hp), c.x, c.y + 40 );
                 batch.draw(texture, c.x-40, c.y-40, 80, 80);
             }
         }
@@ -169,11 +174,14 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
 
 
             if (tex != null) {
-                font.draw(batch,String.valueOf(u.hp),u.x,u.y + 20 );
+                font.setColor(u.team == playerID ? playerColor : enemyColor);
+                font.draw(batch,String.valueOf(u.hp),u.renderX - 2,u.renderY + 25);
                 batch.draw(tex, u.renderX - 25, u.renderY - 25, 50, 50);
             }
         }
+
         if (gameFinished) {
+            font.setColor(Color.CYAN);
             font.draw(batch, "TEAM " + winnerTeam + " WINS!", 500, 400);
         }
 

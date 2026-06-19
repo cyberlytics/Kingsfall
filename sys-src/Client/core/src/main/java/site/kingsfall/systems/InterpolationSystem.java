@@ -12,10 +12,17 @@ public class InterpolationSystem {
 
         for (Unit u : units) {
             if (u.state == Unit.State.MOVING) {
-                Vector2 dir = new Vector2(u.targetX - u.renderX, u.targetY - u.renderY).nor();
+                Vector2 dir = new Vector2(u.targetX - u.renderX, u.targetY - u.renderY);
 
-                u.renderX += dir.x * SPEED * deltaTime;
-                u.renderY += dir.y * SPEED * deltaTime;
+                if (dir.len2() > .1) {
+                    dir.nor();
+                    u.renderX += dir.x * SPEED * deltaTime;
+                    u.renderY += dir.y * SPEED * deltaTime;
+                } else {
+                    u.renderX = u.targetX;
+                    u.renderY = u.targetY;
+                    u.state = Unit.State.IDLE;
+                }
             }
         }
     }
