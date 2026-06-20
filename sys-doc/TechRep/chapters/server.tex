@@ -1,3 +1,33 @@
 \subsection{Server}
 
----------------- TODO ----------------
+Auf dem Server läuft \textbf{Docker Compose} mit folgenden Containern:
+\begin{itemize}
+	\item Nginx Proxy Manager
+	\item kingsfall\_main
+	\item paypal
+\end{itemize}
+
+\begin{enumerate}
+	\item \textbf{Nginx Proxy Manager:} Der Nginx Proxy Manager sorgt für die serverseitige SSL-Verschlüsselung und die Weiterleitung an die entsprechenden Container. Die Verschlüsselung umfasst das automatische Anfordern von Zertifikaten über das integrierte Let's Encrypt. Außerdem kümmert er sich um die Verlängerung der Zertifikate alle 90 Tage. 
+	Diese Verschlüsselung ist von besonderer Bedeutung, da das Spiel ein Login- und Registriersystem sowie ein Zahlungssystem via PayPal besitzt, bei dem sensible Daten versendet werden. 
+	Der zweite große Vorteil des Nginx Proxy Managers ist, dass er Domains bzw. Subdomains zu Containern mappen kann. Unsere Container sind über ein Docker-Netzwerk miteinander verbunden. Wenn der Client einen bestimmten Container ansprechen will, muss er einfach die entsprechende Domain wählen.
+	\item \textbf{kingsfall\_main:} Der kingsfall\_main Container enthält die Spiel-Logik des Backends, die Registierung, Login, den Shop. Die Hauptklasse in diesen Container ist die Game\_Server Klasse. Diese empfängt die Nachrichten mit Websockets und verarbeitet sie weiter. Die Methode, die beim erreichen einer Nachricht als erstes aufgerufen wird ist die handler Methode, welche die Nachricht vom json Format in Variablen zerlegt. Je nachdem ob der Client entweder im Spiel ist oder im Menu wird die Nachricht an die Game Klasse für ersteres und an die process\_action Methode für zweiteres weitergeleitet. In der process action Methode wir widerum die Nachricht an die enstprechenden Klassen weitergeleitet die für Shop, Login, Registrierung zuständig sind.
+	\begin{figure}[h]
+		\includegraphics[width=\linewidth]{images/message.png}
+		\caption{game und game\_server Klasse}
+	\end{figure}
+	Wenn es sich um eine Nachricht mit der start\_game Action handelt dann wird gewartet bis vier andere Spieler ebenfalls ein Spiel starten wollen. Ist das der Fall wird ein Game Objekt erstellt und die Spielschleife über die game\_loop Methode welche Teil der Game Klasse ist gestartet.
+	Wenn jetzt eine Ingame Nachricht das game\_server Objekt erreicht, dann wird diese über die add\_message Methode der Warteschlange des Game Objekts angefügt. Im Game game loop werden dann die Nachrichten der Warteschlange abgearbeitet. Dabei gibt es drei Arten von Nachrichten:
+	\begin{itemize}
+		\item buy\_unit
+		\item move
+		\item buy\_goldmine
+	\end{itemize}
+	Die buy\_unit und die buy\_goldmine signalisieren den Server das der Client eine Goldmine oder eine Truppe kaufen will. Die move Nachricht zeigt dem Server wo die Truppen des Clients hinbewegt werden sollen. Der Client verarbeitet diese Nachricht in einem Tik von einer halben Sekunde und erstellt eine Snapshot Nachricht die folgendermaßen aufgebaut ist:
+	
+	Es werden also die Postionen und die Gesundheit aller Units sowie wie die der Castles gesendet. Zusätzlich wird der aktuelle Goldstand der Spieler gesendet. 
+	
+\end{enumerate}
+
+
+

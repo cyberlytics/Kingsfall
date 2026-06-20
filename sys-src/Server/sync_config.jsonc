@@ -1,0 +1,31 @@
+{
+    "Kingsfall": {
+        "type": "ssh",
+        "host": "3.73.157.110",
+        "port": 22,
+        "username": "ubuntu",
+        "privateKeyPath": "/home/paulgempel/Dokumente/OTH/BCN/LightsailDefaultKey-eu-central-1.pem",
+        "upload_on_save": true,
+        "watch": false,
+        "submit_git_before_upload": false,
+        "compress": false,
+        "deleteRemote": false,
+        "upload_to_root": false,
+        "remotePath": "/home/ubuntu/kingsfall/app",
+        "excludePath": [
+            ".git",
+            ".vscode",
+            "node_modules",
+            ".venv",
+            "__pycache__",
+            "*.log",
+            ".env",
+            "**/client.py",
+            "tests",
+            "dist",
+            "*.sqlite3",
+            "sync_config.jsonc"
+        ],
+        "default": true
+    }
+}

@@ -112,10 +112,12 @@ Could include (3) a software bill of materials (SBOM), at least for the major li
 
 
 \section{Discussion \textbar{} Evaluation \textbar{} \\ Lessons Learned \textbar{} Impediments}
-\lipsum[6]
+\subsection{Evaluierung und Limitierungen}
+Serverseitig haben wir uns wegen unserer Vertrautheit für Python entschieden. Die Einfachheit für die Sprache Ermöglichte uns mit verhältnismäsig wenig Problemen den Spiele Server zu entwickeln obwohl wir in diesem Bereich keine Erfahrung hatten. Jedoch ist Python in seiner Effizienz eingeschränkt und führt dazu dass es bei einer großen Anzahl an Spielern zu Performance Problemen kommen kann. 
 
-\section{Conclusion and Future Work \textbar{} \\ \textquote{Fazit und Ausblick}}
-\lipsum[7]
+\section{Lessons Learned}
+
+Bei der Aufgaben Verteilung zwischen Client und Server hatten wir am Anfang Unsicherheiten die dazu geführt haben, dass wir am Anfang alle Spiel Logik auf dem Client programmiert haben. Im Spiel hatte der Server lediglich die Funktion die Nachrichten zwischen den Clients per Broadcast zu verteilen. Diese Art der Architekur hat das große Defizit dass keine Verifizierung von Spielaktionen stattfinden und somit clientseitige Manipulation einfach möglich ist. Außerdem ist es so extrem schwer die Client synchron zu halten und Berechnungen müssen teilweise redundant auf verschiedenen Clients ausgeführt werden.  Daraufhin haben wir die fast komplette Spiel Logik und die damit einhergehenden Berechnungen auf das Backend verlagert was viel Zeit in Anspruch nahm.
 
 \{\,\faWarning{} You must not leave the bibliography blank. Add appropriate references to your related work.\}
 
