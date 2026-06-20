@@ -42,29 +42,14 @@ class User:
             unit_skin = self.unit_skins[0]
         self.player = Player(castle_skin, unit_skin)
 
-    def get_game_id(self):
-        return self.player.game_id
-    
-    def get_player_id(self):
-        return self.player.player_id
-    
     def start_game(self, player_id, game_id,castle_pos_x, castle_pos_y):
         self.player.player_id = player_id
         self.game_id = game_id
         self.in_game = True
         self.player.castle = Castle(castle_pos_x,castle_pos_y,player_id)
+
+
     
-    def get_castle_skin(self):
-        return self.player.castle_skin
-    
-    def get_unit_skin(self):
-        return self.player.unit_skin
-    
-    def get_units(self):
-        return self.player.units
-    
-    def add_units(self,units):
-        self.player.units.extend(units)
 
     
     

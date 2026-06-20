@@ -8,17 +8,22 @@ from shop import Shop
 from castle import Castle
 
 class Game_Server:
-    NUMBER_OF_PLAYERS = 1
+    NUMBER_OF_PLAYERS = 2
     def __init__(self):
         self.user_set = set()  
         self.users_in_lobby = set()  
         self.games = {}
+
+
+
         self.castle_positions = [
-            (40,40),
-            (245,245),
-            (40,245),
-            (245,40)
+            (512,150),
+            (850,400),
+            (720,800),
+            (300,800),
+            (170,400)
         ]
+
         self.user_handler = UserHandler()  
 
     def handle_disconnect(self, user):
