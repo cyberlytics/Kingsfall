@@ -5,6 +5,7 @@ from unit import Unit
 
 
 class Game:
+    UNIT_PRICE = 2
     def __init__(self, players):
         self.players = players 
         self.is_running = True
@@ -31,8 +32,8 @@ class Game:
             while not self.players_messages.empty():
                 message = self.players_messages.get_nowait()
                 user = message["user"]
-                if message["action"] == "buy_unit" and user.player.gold_amount >= Unit.UNIT_PRICE:
-                    user.player.gold_amount-=Unit.UNIT_PRICE
+                if message["action"] == "buy_unit" and user.player.gold_amount >= self.UNIT_PRICE:
+                    user.player.gold_amount-=1
                     pos_x = user.player.castle.pos_x
                     pos_y = user.player.castle.pos_y
                     user.player.units.append(Unit(self.last_unit_id,pos_x,pos_y,pos_x,pos_y,user.player.player_id))
@@ -49,7 +50,6 @@ class Game:
             all_units=[]
             all_castles=[]
             for user in self.players:
-                user.player.update_gold_mines()
                 all_castles.append(user.player.castle)
                 all_units+=user.player.units
             killed_units, destroyed_castles = self.combat.update(all_units,all_castles,tick_rate)
@@ -63,17 +63,13 @@ class Game:
                 for player in self.players:
                     if player.player.castle in destroyed_castles:
                         await self.broadcast({"action": "game_over","data": {"player": player.player.player_id}})
-                        player.update_statistics(False, 
-                                                 len(player.player.units), 
-                                                 player.player.gold_amount)
+                        player.update_statistics(False, len(player.player.units))
                         player.player = None
                         player.game_id = None
                         player.in_game = False
                         self.players.remove(player)
             if len(self.players)==1:
-                self.players[0].update_statistics(True, 
-                                                  len(self.players[0].player.units), 
-                                                  self.players[0].player.gold_amount)
+                self.players[0].update_statistics(True, len(self.players[0].player.units), self.players[0].player.gold_amount)
                 await self.players[0].send_message({"action": "win"})
                     
 
