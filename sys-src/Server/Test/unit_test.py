@@ -1,5 +1,6 @@
 from unittest.mock import MagicMock, patch
 import sys
+import random
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent.parent))
@@ -9,7 +10,8 @@ import unittest
 
 class Game_ServerTest(unittest.TestCase):
 
-    def test_move(self):
+    @patch('random.uniform', return_value=0)
+    def test_move(self, mock_uniform):
         unit =Unit(1,0,0,0,15,1)
         unit.move(tick_duration=2)
         self.assertEqual(unit.pos_x,0)

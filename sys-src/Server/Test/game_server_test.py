@@ -14,9 +14,9 @@ class Game_ServerTest(unittest.TestCase):
     def setUp(self):
         self.user1 = MagicMock()
         self.db_handler = MagicMock()
-        with patch('game_server.DBHandler'):
+        with patch('game_server.UserHandler'):
             self.server = Game_Server()
-        self.server.db_handler = self.db_handler
+        self.server.user_handler = self.db_handler
 
     def test_process_login(self):
         message = {"action":"login", "data" : {"username": "paul", "password": "hsdhsfdgeegew"}}
@@ -34,7 +34,8 @@ class Game_ServerTest(unittest.TestCase):
         message = {'action': 'skin'}
         self.user1.castle_skins = [0,4]
         self.user1.unit_skins = [0,3]
-        return_message = self.server.process_skin(self.user1,message)
+        self.db_handler.load_skins.return_value = {"action": "skin", "data": {"castleSkins": 17, "unitSkins": 9}}
+        return_message = self.server.process_skin(self.user1)
         self.assertEqual(return_message,{"action" : "skin", "data" : {"castleSkins": 17, "unitSkins" : 9}})
 
 if __name__ == '__main__':

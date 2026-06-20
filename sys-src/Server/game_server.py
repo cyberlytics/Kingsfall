@@ -13,9 +13,9 @@ class Game_Server:
         self.user_set = set()  
         self.users_in_lobby = set()  
         self.games = {}
-<<<<<<< Updated upstream
-        self.castle_positions = [(40, 40), (1080, 40), (40, 555), (1080, 555)]
-=======
+
+
+
         self.castle_positions = [
             (512,150),
             (850,400),
@@ -23,7 +23,7 @@ class Game_Server:
             (300,800),
             (170,400)
         ]
->>>>>>> Stashed changes
+
         self.user_handler = UserHandler()  
 
     def handle_disconnect(self, user):

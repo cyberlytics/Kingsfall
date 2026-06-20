@@ -4,7 +4,7 @@ import websockets
 
 async def simuliere_spieler(spieler_id):
     uri = "wss://game.kingsfall.site"
-    name = f"Georg_{spieler_id}"
+    name = f"Hans-Otto_{spieler_id}"
 
     try:
         async with websockets.connect(uri) as websocket:
@@ -12,7 +12,7 @@ async def simuliere_spieler(spieler_id):
 
             # 1. Login-Prozess
             login_packet = {
-                "action": "login",
+                "action": "register",
                 "data": {"username": name, "password": "geheimes_passwort"},
             }
             await websocket.send(json.dumps(login_packet))
