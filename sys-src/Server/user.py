@@ -15,8 +15,8 @@ class User:
         self.name = ""
         self.dbhandler = UserHandler()
         self.player = None
-        self.castle_skins = self.dbhandler.get_skins(self.name)["castle"]
-        self.unit_skins = self.dbhandler.get_skins(self.name)["unit"]
+        self.castle_skins = [0]
+        self.unit_skins = [0]
 
     async def send_message(self,message):
         await self.socket.send(json.dumps(message))
@@ -24,12 +24,16 @@ class User:
     async def disconect(self, reason):
         await self.socket.close(code=1000, reason=reason)
 
+    def init_skins(self):
+        self.castle_skins = self.dbhandler.load_skins(self.name)["data"]["castleSkins"]
+        self.unit_skins = self.dbhandler.load_skins(self.name)["data"]["unitSkins"]
+
     def update_skins(self, type, skin):
         self.dbhandler.add_skin(self.name, type, skin)
         self.castle_skins.append(skin)
 
-    def update_statistics(self, won_game, castles_destroyed):
-        self.dbhandler.update_statistics_game(self.name, won_game, castles_destroyed)
+    def update_statistics(self, won_game, units, gold):
+        self.dbhandler.update_statistics_game(self.name, won_game, units, gold)
 
     def init_game_settings(self, castle_skin, unit_skin):
         if(castle_skin not in self.castle_skins):

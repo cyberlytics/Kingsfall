@@ -31,6 +31,7 @@ class Game_Server:
         logged_in = registered
         if logged_in:
             user.name = data.get("username")
+            user.init_skins()
         user.logged_in = logged_in
         return message
 
