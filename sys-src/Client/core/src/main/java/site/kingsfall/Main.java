@@ -10,6 +10,8 @@ import site.kingsfall.assets.Assets;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
 import site.kingsfall.ui.LoginScreen;
+import site.kingsfall.ui.LoserScreen;
+import site.kingsfall.ui.WinerScreen;
 
 /**
  * Login Page
@@ -21,6 +23,8 @@ public class Main extends Game implements Networkmanager.MessageI {
     private Networkmanager networkmanager;
     private MainGame game;
     private Skin skin;
+    JSONObject msg;
+    
 
     public int[] skinSelection;
 
@@ -62,6 +66,31 @@ public class Main extends Game implements Networkmanager.MessageI {
             setScreen(game);
         });
     }
+
+
+    /**
+     * End Game
+     */
+    public JSONObject messageReceivedToEnd(JSONObject msg) {
+        JSONObject datamsg = msg.getJSONObject("data");
+
+        if (datamsg.getString("action").equals("game_over")) {
+            
+        Gdx.app.postRunnable(() -> {
+            setScreen(new LoserScreen(game));
+        });
+        return datamsg;            
+        }
+
+        else{
+        Gdx.app.postRunnable(() -> {
+            setScreen(new WinerScreen(game));
+        });       
+        return datamsg;     
+        }
+    }    
+
+
 
 
     @Override

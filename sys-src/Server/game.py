@@ -4,6 +4,7 @@ import itertools
 from combat import Combat
 from unit import Unit
 from castle import Castle
+from gold_mine import Gold_Mine
 
 class Game:
     def __init__(self, players):
@@ -36,6 +37,9 @@ class Game:
                     pos_y = user.player.castle.pos_y
                     amount_existing_units = len(user.player.units)
                     user.player.units.append(Unit(amount_existing_units,pos_x,pos_y,pos_x,pos_y,user.player.player_id))
+                elif  message["action"] == "buy_mine" and user.player.gold_amount >= Gold_Mine.GOLDMINE_PRICE:
+                    user.player.add_gold_mine()
+                    user.player.gold_amount-=Gold_Mine.GOLDMINE_PRICE
                 elif message["action"] == "move":
                     units = message["data"]["unitIds"]
                     target_x = message["data"]["targetX"]

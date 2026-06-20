@@ -2,12 +2,12 @@ package site.kingsfall.game;
 
 import java.util.Arrays;
 
-import com.badlogic.gdx.graphics.Color;
 import org.json.JSONObject;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -33,7 +33,7 @@ import site.kingsfall.ui.GameUi;
 
 public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {   // ✅ FIX 1
 
-    private final Main main;
+    public final Main main;
 
     private final int playerID;
     private final int players;
@@ -51,8 +51,8 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
     private Viewport viewport;
     private Stage stage;
     private ShapeRenderer shape;
-    private SpriteBatch batch;
-    private BitmapFont font;
+    public SpriteBatch batch;
+    public BitmapFont font;
 
     private boolean gameFinished = false;
     private int winnerTeam = -1;
@@ -95,8 +95,6 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
         ui = new GameUi(this);
         stage.addActor(ui);
 
-
-        // ✅ NETWORK SNAPSHOT
         main.getNetworkmanager().registerReceiver("snapshot", this);
 
 
