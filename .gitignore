@@ -14,5 +14,6 @@
 *.upa
 *.upd
 *.upb
-
+**/__pycache__/
+*.pyc
 sync_config.jsonc
