@@ -1,15 +1,3 @@
-\documentclass{article}
-\usepackage{graphicx} % Required for inserting images
-\usepackage{listings}
-
-\title{Test}
-\author{Kevin Köhler}
-\date{June 2026}
-
-\begin{document}
-
-\maketitle
-
 \subsection{Persistente Speicherung}
 Um relevante Daten persistent abzuspeichern, wird die NoSQL-Datenbank MongoDB verwendet. Dabei handelt es sich um eine dokumentbasierte Art der Speicherung, welche Daten in JSON-Format in Collections sammelt und abspeichert. Angesprochen wird die Datenbank über den Cloud-Service 
 MongoDB Atlas. Eine Verbindung zur Datenbank kann mit der Datei \verb|db_con.sh| direkt vom Server aus hergestellt werden. Unter der Verwendung 
@@ -43,5 +31,3 @@ mit Informationen für den Client in JSON-Format zurück.
 \end{itemize}
 
 Die Methoden der Klasse werden in der Datei \verb|dbtest.py| mittels einfachen Unittests gerpüft.
-
-\end{document}
