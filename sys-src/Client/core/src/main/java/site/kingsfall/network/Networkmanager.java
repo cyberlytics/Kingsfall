@@ -70,7 +70,7 @@ public class Networkmanager {
      * Ignored if receiver isn't registered
      * @param msg The Message
      */
-    private void onMessageReceived(JSONObject msg) {
+    void onMessageReceived(JSONObject msg) {
         // TODO Delete
         System.out.println(msg.toString(2));
 
@@ -82,13 +82,5 @@ public class Networkmanager {
 
     public interface MessageI {
         void messageReceived(JSONObject msg);
-    }
-    public void sendGameCommand(JSONObject msg) {
-        if (!msg.has("type")) {
-            throw new RuntimeException("GameCommand needs 'type'");
-        }
-
-        msg.put("action", "game");
-        sendMsg(msg);
     }
 }

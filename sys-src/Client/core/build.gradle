@@ -11,8 +11,11 @@ dependencies {
 
   implementation("org.json:json:20251224")
 
-    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
-     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+  testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+  testImplementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+  testImplementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
 }
 
 
@@ -20,5 +23,7 @@ jar {
   duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }
 test {
-    useJUnitPlatform()
+  useJUnitPlatform()
+
+  workingDir = rootProject.file("assets")
 }

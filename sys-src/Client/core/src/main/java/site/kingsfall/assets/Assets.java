@@ -9,32 +9,13 @@ import site.kingsfall.entities.Unit;
 
 public class Assets {
 
-    private static HashMap<Integer, Texture> castles;
-    private static HashMap<Integer, Texture[]> units;
+    static HashMap<Integer, Texture> castles;
+    static HashMap<Integer, Texture[]> units;
     private static Texture map;
 
     public static void load() {
-      /*
-        System.out.println(
-            "Assets path: " + Gdx.files.internal("").path()
-        );
+        System.out.println(Gdx.files.internal("./").file().getAbsolutePath());
 
-        System.out.println(
-            "GameSkins exists: " +
-                Gdx.files.internal("GameSkins").exists()
-        );
-
-        System.out.println(
-            "Castle folder exists: " +
-                Gdx.files.internal("GameSkins/castles").exists()
-        );
-
-        System.out.println(
-            "Castle file exists: " +
-                Gdx.files.internal("GameSkins/castles/0.png").exists()
-        );
-
-       */
         int castlesAmount = 10;
         int unitsAmount = Math.toIntExact(Gdx.files.internal("GameSkins/units/").list().length);
 
@@ -76,7 +57,7 @@ public class Assets {
 
         //load map map = new Texture("Map/big_map.png");
         map = new Texture("Map/MapNo2Castles.png");
-        
+
 
     }
 
@@ -91,9 +72,7 @@ public class Assets {
 
     public static Texture getCastleTexture(int skinID) {
 
-        Texture t = castles.get(skinID);
-
-        return t;
+        return castles.get(skinID);
     }
 
 

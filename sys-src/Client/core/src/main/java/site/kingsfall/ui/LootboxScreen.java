@@ -49,18 +49,7 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
 
         main.getNetworkmanager().registerReceiver(ACTION, this);
     }
-        //Request LootBox Amount
-        public static JSONObject requestLootBoxAmount() {
 
-            JSONObject msg = new JSONObject();
-            msg.put("action", ACTION);
-
-            JSONObject data = new JSONObject();
-            data.put("type", "amount");
-
-            msg.put("data", data);
-            return msg;
-        }    
 
     @Override
     public void show() {
@@ -124,7 +113,7 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
 
         stage.addActor(group);
 
-        /*Request LootBox Amount
+        // Request LootBox Amount
         JSONObject msg = new JSONObject();
         msg.put("action", ACTION);
         JSONObject data = new JSONObject();
@@ -132,10 +121,6 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
         msg.put("data", data);
 
         main.getNetworkmanager().sendMsg(msg);
-        */
-
-        JSONObject msg =requestLootBoxAmount();
-        main.getNetworkmanager().sendMsg(msg);      
 
         Shop.start();
     }
