@@ -1,19 +1,19 @@
 \section{Anforderungen und Architekturentscheidungen}
 Wir haben uns dazu entschieden, Kingsfall für PC, bzw. Laptop zu entwickeln. Das Spiel sollte somit unabhängig vom (Desktop-) Betriebssystem laufen,
-was auch fürs Testen eine hute Entscheidung war, da im Entwicklerteam sowohl Windows als auch MacOS genutzt wurde.
+was auch fürs Testen eine gute Entscheidung war, da im Entwicklerteam sowohl Windows als auch macOS genutzt wurde.
 Unsere Grafiken haben wir aus folgenden Gründen im Pixelart-Style kreiert: Erstens nehmen kleinere Bilder bei der Erstellung weniger Zeit in Anspruch,
 sodass mehr Zeit fürs Programmieren übrig blieb. Zweitens benötigen kleinere Grafiken weniger Speicher und brauchen weniger Rechenleistung im Spiel.
-Insgesammt lässt sich sagen, dass wir unseren Fokus auf mehrere Features statt Robustheit gelegt haben - aus dem Grund, dass man neue Bereiche kennenlernt.
+Insgesamt lässt sich sagen, dass wir unseren Fokus auf mehrere Features statt Robustheit gelegt haben - aus dem Grund, dass man neue Bereiche kennenlernt.
 Zudem ist es sehr aufwendig - gerade für Spiele - alle möglichen Szenarien abzudecken.
 Aus dem gleichen Grund haben wir uns für eine einfache Benutzeroberfläche entschieden. Auch hier hätte ein schönes UI zu viel Zeit in Anspruch genommen.
-Das Thema Sicherheit haben wir als Team hingegen sehr ernst genommen. So ist unsere gesammte Kommunikation verschlüsselt (Näheres später)
+Das Thema Sicherheit haben wir als Team hingegen sehr ernst genommen. So ist unsere gesamte Kommunikation verschlüsselt (Näheres später)
 und Nachrichten vom Client werden vom Server auf Richtigkeit überprüft. 
 
-Um diesen Ansprüchen Nachzugehen haben wir uns für die Programmiersprache Java bezüglich des Clients entschieden, da diese Platformunabhängigkeit und
+Um diesen Ansprüchen nachzugehen haben wir uns für die Programmiersprache Java\cite{java-tutorial} bezüglich des Clients entschieden, da diese Plattformunabhängigkeit und
 durch Klassen/Interfaces eine klare Struktur mit sich bringt. Zudem kennen wir bereits das JUnit-Testframework.
-Als unsere Gameengine nutzen wir die Bibliothek libGDX, welche auf lwjge (Lightweight Java Game Library) basiert.
+Als unsere Gameengine nutzen wir die Bibliothek libGDX\cite{libgdx,lwjgl}, welche auf LWJGL (Lightweight Java Game Library) basiert.
 Diese stellt uns alle benötigten Funktionalitäten für unser 2D-Spiel bereit.
 
-Serverseitig entschieden wir uns für die Sprache Python, da ------------------------------TODO----------------------------
-Um Accountdaten dauerhaft zu speichern nutzten wir MongoDB. Möglicherweise wäre eine relationale Datenbank geeigneter gewesen - jedoch wollten wir ein bekanntes
+Serverseitig entschieden wir uns für die Sprache Python\cite{python}, da wir mit dieser am meisten vertraut sind und somit in einem uns vorher unbekannten Bereich wie der Spiele Backend Entwicklung schnell Ergebnisse erzielen können.
+Um Accountdaten dauerhaft zu speichern nutzen wir MongoDB. Möglicherweise wäre eine relationale Datenbank geeigneter gewesen - jedoch wollten wir ein bekanntes
 NoSQL - System kennenlernen.
