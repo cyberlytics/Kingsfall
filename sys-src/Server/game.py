@@ -6,7 +6,8 @@ from gold_mine import Gold_Mine
 
 
 class Game:
-    UNIT_PRICE = 2
+    UNIT_PRICE = 20
+    GOLDMINE_PRICE = 50
     def __init__(self, users):
         self.users = users 
         self.is_running = True
@@ -34,14 +35,14 @@ class Game:
                 message = self.users_messages.get_nowait()
                 user = message["user"]
                 if message["action"] == "buy_unit" and user.player.gold_amount >= self.UNIT_PRICE:
-                    user.player.gold_amount-=1
+                    user.player.gold_amount-=self.UNIT_PRICE
                     pos_x = user.player.castle.pos_x
                     pos_y = user.player.castle.pos_y
                     user.player.units.append(Unit(self.last_unit_id,pos_x,pos_y,pos_x,pos_y,user.player.player_id))
                     self.last_unit_id+=1
-                elif  message["action"] == "buy_mine" and user.player.gold_amount >= Gold_Mine.GOLDMINE_PRICE:
+                elif  message["action"] == "buy_mine" and user.player.gold_amount >= self.GOLDMINE_PRICE:
                     user.player.add_gold_mine()
-                    user.player.gold_amount-=Gold_Mine.GOLDMINE_PRICE
+                    user.player.gold_amount-=self.GOLDMINE_PRICE
                 elif message["action"] == "move":
                     units = message["data"]["unitIds"]
                     target_x = message["data"]["targetX"]
@@ -67,8 +68,8 @@ class Game:
             if destroyed_castles:
                 for user in self.users:
                     if user.player.castle in destroyed_castles:
-                        await self.broadcast({"action": "game_over","data": {"player": user.player.player_id}})
-                        user.update_statistics(False, len(user.player.units))
+                        await user.send_message({"action": "game_over","data": {"player": user.player.player_id}})
+                        user.update_statistics(False, len(user.player.units), user.player.gold_amount)
                         user.player = None
                         user.game_id = None
                         user.in_game = False
@@ -76,7 +77,9 @@ class Game:
             if len(self.users)==1:
                 self.users[0].update_statistics(True, len(self.users[0].player.units), self.users[0].player.gold_amount)
                 await self.users[0].send_message({"action": "win"})
-                    
+                self.is_running = False
+                break
+                
 
             elapsed = time.perf_counter() -start_time
             sleep_time =tick_rate -elapsed

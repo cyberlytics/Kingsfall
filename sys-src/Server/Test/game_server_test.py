@@ -20,7 +20,7 @@ class Game_ServerTest(unittest.TestCase):
 
     def test_process_login(self):
         message = {"action":"login", "data" : {"username": "paul", "password": "hsdhsfdgeegew"}}
-        self.db_handler.login.return_value = (True,{"action": "login", "data": {"successful": True}})
+        self.db_handler.login.return_value =(True,{"action": "login", "data": {"successful": True}})
         return_message = self.server.process_login(self.user1,message)
         self.assertEqual(return_message,{"action": "login", "data": {"successful": True}})
 

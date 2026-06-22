@@ -1,6 +1,6 @@
 class Gold_Mine:
     GOLDMINE_PRICE = 50
-    def _init_(self):
+    def __init__(self):
         self.gold_mine_tact = 0
 
     def update(self):
