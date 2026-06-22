@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link rel="stylesheet" href="style.css">
+        <title>Kingsfall Shop</title>
+    </head>
+    <body>
+        <div id="container">
+            <h1>Buy Lootboxes</h1>
+            <p><b>Important: </b>You are about to transfer real money!</p>
+            <label>Amount: </label><input id="amount" type="number" value="1" min="1" max="10" onchange="amountChanged()"/>
+            <p id="price"></p>
+            <div id="paypal-button-container"></div>
+            <p id="result-message"></p>
+        </div>
+		
+
+        <!-- Initialize the PayPal JS-SDK -->
+        <script
+            src="https://www.paypal.com/sdk/js?client-id=test&buyer-country=DE&currency=EUR&components=buttons&enable-funding=card&disable-funding=venmo,paylater"
+            data-sdk-integration-source="developer-studio"
+        ></script>
+        <script src="script.js"></script>
+        <script src="paypal.js"></script>
+       
+    </body>
+</html>
+
