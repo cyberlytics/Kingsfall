@@ -89,6 +89,8 @@ class TestDB(unittest.TestCase):
         self.assertEqual(unit_skin, 1)
 
     def test_n_add_skin(self):
+        skins = self.db_handler.get_skins("newtestuser")["castle"]
+        self.assertEqual(len(skins), 1)
         self.db_handler.add_skin("newtestuser", "castle", 2)
         skins = self.db_handler.get_skins("newtestuser")["castle"]
         self.assertEqual(len(skins), 2)
