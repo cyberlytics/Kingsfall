@@ -84,7 +84,7 @@
 
 \begin{abstract}
 Kingsfall ist ein rundenbasiertes Multiplayer-Spiel, bei dem sich Spieler auf einer 2D-Karte gegenseitig duellieren.
-Der Client ist eine Java-Applikation und läuft auf jedem PC, bzw. Laptop.
+Der Client ist eine Java-Applikation und läuft auf jedem PC bzw. Laptop.
 Aufgrund des minimalen graphischen Designs und der damit verbundenen geringen Leistungsanforderung ist das Spiel auch auf schwachen Rechnern lauffähig.
 \end{abstract}
 
@@ -105,22 +105,20 @@ Aufgrund des minimalen graphischen Designs und der damit verbundenen geringen Le
 \input{chapters/database}
 \input{chapters/shop}
 
-\section{Testing / Evaluation / Validation}
+\section{Validierung}
 \input{chapters/testing}
 
 
 \section{Evaluierung und Limitierungen}
 \subsection{Stärken}
-Da wir den Client in Java geschrieben haben, ist das Spiel plattformunabhängig. Weil Java in einer Virtuellen Maschine ausgeführt wird, läuft das Spiel auf jedem Betriebssystem. Die zweite Stärke ist die verschlüsselte Kommunikation zwischen Client und Server über TLS. Diese ermöglicht es, auch Zahlungen in unserem Spiel zu haben, ohne zu riskieren, dass Zahlungsdaten in die Hände von Hackern geraten. Auch das Login- bzw. Registrierungssystem ist nur dank der Verschlüsselung möglich, da sonst Dritte unbefugte diese sensiblen Daten durch das Auslesen von Netzwerkverkehr erhalten könnten. Außerdem zeichnet sich unser Projekt durch serverseitige Containerisierung aus. Diese bringt eine Reihe von Vorteilen mit sich. Der erste ist die Skalierbarkeit im Zusammenhang mit Portabilität. Bei einem höheren Spieleraufkommen lässt sich einfach ein neuer Server auf der Backend-Seite hinzufügen und der Container wird auf der neuen Instanz installiert. Dies erfolgt mit einem sehr geringen Aufwand, weil man keinerlei Pakete vorher installieren muss oder Einstellungen an dem Server vornehmen muss, sondern einfach nur die Docker-Images bauen muss. Zudem ermöglicht es, dass man Systeme, die in unterschiedlichen Programmiersprachen geschrieben sind, auf dem gleichen Server mit einer strikten Trennung untereinander laufen lassen kann. In unserem Fall ist es so, dass sich auf dem PayPal-Client eine Node.js-Anwendung befindet und auf dem kingsfall\_main eine Python-Anwendung. Damit einher geht, dass unterschiedliche Entwicklerteams an den beiden gerade genannten Systemen arbeiten können, ohne sich in die Quere zu kommen.
+Da wir den Client in Java geschrieben haben, ist das Spiel plattformunabhängig. Weil Java in einer Virtuellen Maschine ausgeführt wird, läuft das Spiel auf jedem Betriebssystem. Die zweite Stärke ist die verschlüsselte Kommunikation zwischen Client und Server über TLS. Diese ermöglicht es, auch Zahlungen in unserem Spiel zu haben, ohne zu riskieren, dass Zahlungsdaten in die Hände von Hackern geraten. Auch das Login- bzw. Registrierungssystem ist nur dank der Verschlüsselung möglich, da sonst Dritte unbefugt diese sensiblen Daten durch das Auslesen von Netzwerkverkehr erhalten könnten. Außerdem zeichnet sich unser Projekt durch serverseitige Containerisierung aus. Diese bringt eine Reihe von Vorteilen mit sich. Der erste ist die Skalierbarkeit im Zusammenhang mit Portabilität. Bei einem höheren Spieleraufkommen lässt sich einfach ein neuer Server auf der Backend-Seite hinzufügen und der Container wird auf der neuen Instanz installiert. Dies erfolgt mit einem sehr geringen Aufwand, weil man keinerlei Pakete vorher installieren muss oder Einstellungen an dem Server vornehmen muss, sondern einfach nur die Docker-Images bauen muss. Zudem ermöglicht es, dass man Systeme, die in unterschiedlichen Programmiersprachen geschrieben sind, auf dem gleichen Server mit einer strikten Trennung untereinander laufen lassen kann. In unserem Fall ist es so, dass sich auf dem PayPal-Client eine Node.js-Anwendung befindet und auf dem kingsfall\_main eine Python-Anwendung. Damit einher geht, dass unterschiedliche Entwicklerteams an den beiden gerade genannten Systemen arbeiten können, ohne sich in die Quere zu kommen.
 \subsection{Schwächen}
 Eine Schwäche an unserem Projekt ist, dass man auf andere Menschen angewiesen ist, um es zu spielen, da es keinen Offline-Modus gibt. Somit wäre eine Verbesserung, KI-Gegner hinzuzufügen.
-Auch bezüglich der Sprache gibt es bessere Alternativen auf der Serverseite. Python hat bei wenigen Spielern einen geringen RAM-Verbrauch, da die Laufzeitumgebung, in der Python läuft, speichertechnisch klein ist. Bei einer großen Spieleranzahl verliert Python jedoch den Performance-Vergleich zu anderen Sprachen wie Java aufgrund des großen Objekt-Overheads und der unperformanteren Garbage Collection von ersteren. Auch ist unsere Server-Anwendung nicht dynamisch skalierbar, da wir kein Kubernetes verwenden. Bei einer größeren Spieleranzahl muss unsere Anwendung manuell vertikal durch das Vergeben von mehr Rechenressourcen an den Container oder horizontal durch das Hinzufügen von Containern auf anderen Server-Instanzen skaliert werden.
+Auch bezüglich der Sprache gibt es bessere Alternativen auf der Serverseite. Python hat bei wenigen Spielern einen geringen RAM-Verbrauch, da die Laufzeitumgebung, in der Python läuft, speichertechnisch klein ist. Bei einer großen Spieleranzahl verliert Python jedoch den Performance-Vergleich zu anderen Sprachen wie Java aufgrund des großen Objekt-Overheads und der unperformanteren Garbage Collection von ersterem. Auch ist unsere Server-Anwendung nicht dynamisch skalierbar, da wir kein Kubernetes verwenden. Bei einer größeren Spieleranzahl muss unsere Anwendung manuell vertikal durch das Vergeben von mehr Rechenressourcen an den Container oder horizontal durch das Hinzufügen von Containern auf anderen Server-Instanzen skaliert werden.
 
 \section{Lessons Learned}
 
 Bei der Aufgabenverteilung zwischen Client und Server hatten wir am Anfang Unsicherheiten, die dazu geführt haben, dass wir am Anfang die gesamte Spiel-Logik auf dem Client programmiert haben. Im Spiel hatte der Server lediglich die Funktion, die Nachrichten zwischen den Clients per Broadcast zu verteilen. Diese Art der Architektur hat das große Defizit, dass keine Verifizierung von Spielaktionen stattfinden kann und somit clientseitige Manipulation einfach möglich ist. Außerdem ist es so extrem schwer, die Clients synchron zu halten, wenn jeder seine eigenen Berechnungen durchführt. Daraufhin haben wir fast die komplette Spiel-Logik und die damit einhergehenden Berechnungen auf das Backend verlagert, was viel Zeit in Anspruch nahm.
-
-\{\,\faWarning{} You must not leave the bibliography blank. Add appropriate references to your related work.\}
 
 % ======== References =========
 \sloppy

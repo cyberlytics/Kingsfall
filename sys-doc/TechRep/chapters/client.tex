@@ -1,5 +1,5 @@
 \subsection{Client}
-Kingsfall startet mit einer Aufforderung an die Spieler, sich anzumelden, bzw. zu registrieren\cite{rfc6455}.
+Kingsfall startet mit einer Aufforderung an die Spieler, sich anzumelden bzw. zu registrieren\cite{rfc6455}.
 Kommt es bei diesem Schritt zu einem Fehler, so wird eine Fehlermeldung angezeigt.
 Bei erfolgreicher Anmeldung, wird das Hauptmenü geöffnet.
 Hier kann der Spieler wieder eine Spielbeitrittsanfrage senden, seine Skins anschauen oder sich wieder abmelden.
@@ -34,8 +34,8 @@ Dadurch wird eine gleichmäßige Bewegung der Einheiten ermöglicht, ohne die Au
 Zum Ende einer Spielrunde informiert der Server die Clients über das Spielergebnis. 
 Hierfür werden JSON-Nachrichten mit unterschiedlichen action-values \textbf{game\_over} oder \textbf{win} versendet. 
 Jeder Client erhält dabei eine individuelle Nachricht entsprechend seines Spielergebnisses. 
-Erhält ein Spieler eine JSON-Nachricht mit action = \textbf{game\_over}, wird die \textbf{LoserScreen} angezeigt. 
-Bei einer JSON-Nachricht mit action = \textbf{win} wird entsprechend die \textbf{WinnerScreen} geöffnet.
+Erhält ein Spieler eine JSON-Nachricht mit action = \textbf{game\_over}, wird der \textbf{LoserScreen} angezeigt. 
+Bei einer JSON-Nachricht mit action = \textbf{win} wird entsprechend der \textbf{WinnerScreen} geöffnet.
 
 Für die Kommunikation mit dem Server ist die Klasse Networkmanager zuständig, über die Nachrichten gesendet werden können.
 Andere Klassen können hier über das Interface MessageI sich als Empfänger registrieren. Alle Nachrichten mit der angegebenen Action werden nun weitergeleitet.
