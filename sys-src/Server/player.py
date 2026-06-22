@@ -7,5 +7,4 @@ class Player:
         self.units = []
         self.castle = None
         self.gold_amount = 20
-        self.gold_mines = 0
-        self.destroyed_castles = 0
+        

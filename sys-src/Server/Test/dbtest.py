@@ -88,8 +88,16 @@ class TestDB(unittest.TestCase):
         self.assertEqual(castle_skin, 1)
         self.assertEqual(unit_skin, 1)
 
+    def test_n_add_skin(self):
+        skins = self.db_handler.get_skins("newtestuser")["castle"]
+        self.assertEqual(len(skins), 1)
+        self.db_handler.add_skin("newtestuser", "castle", 2)
+        skins = self.db_handler.get_skins("newtestuser")["castle"]
+        self.assertEqual(len(skins), 2)
+        
+
     # Stats
-    def test_n_default_stats(self):
+    def test_o_default_stats(self):
         stats = self.db_handler.get_statistics("newtestuser")
         expected_stats = {
             "gamesPlayed": 0,
@@ -101,7 +109,7 @@ class TestDB(unittest.TestCase):
         }
         self.assertEqual(stats, expected_stats)
 
-    def test_o_update_stats_game(self):
+    def test_p_update_stats_game(self):
         # game won
         self.db_handler.update_statistics_game("newtestuser", True, 5, 10)
         stats = self.db_handler.get_statistics("newtestuser")
@@ -129,7 +137,7 @@ class TestDB(unittest.TestCase):
         self.assertEqual(stats, expected_stats)
 
     # Deletion
-    def test_p_delete_user(self):
+    def test_q_delete_user(self):
         self.db_handler.collection.delete_many({"username": "newtestuser"})
         status = self.db_handler.query("newtestuser")
         self.assertFalse(status)
