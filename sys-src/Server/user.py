@@ -30,7 +30,10 @@ class User:
 
     def update_skins(self, type, skin):
         self.dbhandler.add_skin(self.name, type, skin)
-        self.castle_skins.append(skin)
+        if type == "castle":
+            self.castle_skins.append(skin)
+        else:
+            self.unit_skins.append(skin)
 
     def update_statistics(self, won_game, units, gold):
         self.dbhandler.update_statistics_game(self.name, won_game, units, gold)
