@@ -1,6 +1,8 @@
 import random
 from user import User
-
+"""
+This class is responsible for the client buying lootboxes
+"""
 class Shop:
     def __init__(self):
         self.amount_lootboxes = 2

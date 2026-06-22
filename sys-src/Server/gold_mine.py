@@ -1,3 +1,6 @@
+"""
+This class represents a goldmine 
+"""
 class Gold_Mine:
     GOLDMINE_PRICE = 50
     def __init__(self):

@@ -4,6 +4,10 @@ from player import Player
 from castle import Castle
 from dbhandler import UserHandler
 
+"""
+This class represents a user of our application
+"""
+
 class User:
     NUMBER_OF_CASTLESKINS = 5
     NUMBER_OF_UNITSKINS = 5

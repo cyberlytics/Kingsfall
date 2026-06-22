@@ -1,3 +1,7 @@
+
+"""
+This class represents a player in game 
+"""
 from gold_mine import Gold_Mine
 class Player:
     def __init__(self, castle_skin, unit_skin):

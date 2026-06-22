@@ -1,6 +1,10 @@
 import math
 import random
 
+
+"""
+This class represents a unit 
+"""
 class Unit:
     UNIT_PRICE = 20
     def __init__(self,id,pos_x,pos_y,target_x, target_y, team):

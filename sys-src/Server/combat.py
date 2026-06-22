@@ -3,6 +3,9 @@ from castle import Castle
 import math
 import random
 
+"""
+This class is responsible for combat
+"""
 class Combat:
     def update(self,units,castles,tick_duration):
         killed_units= set()

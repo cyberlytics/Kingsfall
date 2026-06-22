@@ -4,6 +4,9 @@ from combat import Combat
 from unit import Unit
 from gold_mine import Gold_Mine
 
+"""
+This class represents one game
+"""
 
 class Game:
     UNIT_PRICE = 20

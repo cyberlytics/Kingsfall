@@ -15,6 +15,8 @@ collection structure:
 }
 '''
 
+"""This class is responsible for all db actions"""
+
 class DBHandler:
 
     def __init__(self,collection):
