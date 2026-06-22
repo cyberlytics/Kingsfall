@@ -7,6 +7,8 @@ from dbhandler import UserHandler
 from shop import Shop
 from castle import Castle
 
+"""This class is the central class that calls the other classes based on the user's actions."""
+
 class Game_Server:
     NUMBER_OF_PLAYERS = 2
     def __init__(self):
