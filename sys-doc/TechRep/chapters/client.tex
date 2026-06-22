@@ -9,7 +9,11 @@ Kingsfall unterstützt Spielrunden von 2 bis 5 Spielern.
 Für jede Spieleranzahl wird eine eigene Karte bereitgehalten.
 Nun wird eine Karte mit jeweils einer Burg pro Spieler dargestellt.
 Die Positionen der Burgen werden während der Initialisierung anhand der vom Server übermittelten Informationen gesetzt.
-Jede Burg ist einem Spielerteam zugeordnet und wird mit einem entsprechenden Skin dargestellt.
+Jede Burg ist einem Spielerteam zugeordnet und wird mit einem entsprechenden Skin dargestellt. 
+Jedes Team hat außerdem die Möglichkeit, eine Goldmine zu erwerben. 
+Beim Betätigen des Kaufbuttons überprüft der Client zunächst, ob ausreichend Gold für den Kauf vorhanden ist. 
+Ist dies der Fall, sendet der Client eine JSON-Nachricht mit action: \textbf{buy\_mine} an dem Server. 
+Nach erfolgreicher Verarbeitung bestätigt der Server den Kauf und erhöht die Goldproduktion des jeweiligen Teams, sodass dieses in kürzeren Zeitabständen mehr Gold erhält.
 Der Client führt keine eigene Simulation der Spielwelt mehr aus, sondern empfängt regelmäßig Snapshots mit dem aktuellen Zustand der Entitäten\cite{libgdx}. 
 Diese Daten enthalten unter anderem die Positionen, Lebenspunkte, Ressourcen sowie die verwendeten Skins der Spielelemente.
 
