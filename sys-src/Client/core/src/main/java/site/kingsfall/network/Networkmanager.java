@@ -71,7 +71,6 @@ public class Networkmanager {
      * @param msg The Message
      */
     void onMessageReceived(JSONObject msg) {
-        // TODO Delete
         System.out.println(msg.toString(2));
 
         if (receivers.containsKey(msg.getString("action"))) {

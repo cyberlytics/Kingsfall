@@ -24,7 +24,8 @@ public class Unit {
     public enum State {
         IDLE,
         MOVING,
-        ATTACKING
+        ATTACKING,
+        DEAD
     }
 
     public Unit(float x, float y, int team) {

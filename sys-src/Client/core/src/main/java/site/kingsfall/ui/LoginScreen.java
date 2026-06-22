@@ -44,19 +44,6 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
 
         Table group = new Table();
 
-        // TODO Delete
-        // Direct Start
-        TextButton guestBtn = new TextButton("Direct Start (Debug)", main.getSkin());
-        guestBtn.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                main.messageReceived(new JSONObject(String.format(
-                    "{'data': {'startTime': %s, 'players': 5, 'id': 0, 'unitSkins': '0,0,0,0,0', 'castleSkins': '0,0,0,0,0'}}"
-                    , System.currentTimeMillis())));
-            }
-        });
-        group.add(guestBtn).size(.3f * Main.WIDTH, .08f * Main.HEIGHT).padBottom(.1f * Main.HEIGHT).colspan(2).row();
-
         // Login & Register
         group.add(createLogin()).colspan(1).padRight(.1f * Main.WIDTH);
         group.add(createRegister()).colspan(1).row();
@@ -64,18 +51,6 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
         feedbackLab = new Label("", main.getSkin());
         feedbackLab.setColor(.9f, .35f, .05f, 1);
         group.add(feedbackLab).padTop(10).colspan(2).row();
-
-
-        // TODO Delete
-        // Quick Login
-        Button quickLogin = new TextButton("Quick Login (Debug)", main.getSkin());
-        quickLogin.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                messageReceived(new JSONObject("{'data': {'successful': true}}"));
-            }
-        });
-        group.add(quickLogin).colspan(2).row();
 
         group.setFillParent(true);
         group.center();

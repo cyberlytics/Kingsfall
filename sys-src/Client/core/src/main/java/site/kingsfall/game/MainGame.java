@@ -63,7 +63,7 @@ public class MainGame extends ScreenAdapter implements Networkmanager.MessageI {
     public MainGame(Main main, JSONObject startMsg) {
         this.main = main;
         this.playerID = startMsg.getInt("id");
-        this.players = startMsg.has("users") ? startMsg.getInt("users") : startMsg.getInt("players");   // TODO original: this.players = startMsg.getInt("players");
+        this.players = startMsg.getInt("players");
         this.startTime = startMsg.getLong("startTime");
         this.network = main.getNetworkmanager();
 
