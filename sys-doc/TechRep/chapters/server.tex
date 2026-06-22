@@ -1,0 +1,12 @@
+\subsection{Server}
+Auf dem Server läuft Docker Compose mit folgenden Containern:
+\begin{itemize}
+	\item Nginx Proxy Manager
+	\item kingsfall\_main
+	\item paypal
+\end{itemize}
+
+\subsubsection{Nginx Proxy Manager}
+Der Nginx Proxy Manager sorgt für die Verschlüsselung über ssl serverseitig und die Weiterleitung an die entsprechenden Container. Die Verschlüsselung umfasst das automatische Anforderungen von Zertifikaten über das integrierte Lets Encrypt. Außerdem kümmert es sich um die Verlängerung der Zertifikate alle 90 Tage. Diese Verschlüsselung ist von Besonderer Bedeutung da das Spiel ein Login und Registrier System hat sowie ein Zahlungssystem via Paypal bei dem sensible Daten versendet werden. Der zweite große Vorteil von Nginx Proxy Manager ist, dass er Domains bzw. Subdomains zu Container mappen kann. Usere Container sind über ein Docker-Netztwerk miteinander verbunden. Wenn der Client einen bestimmten Container ansprechen will muss er einfach die entsprechende Domain wählen. 
+\subsubsection{kingsfall\_main}
+

@@ -15,3 +15,6 @@
 *.upd
 *.upb
 *.DS_Store
+**/__pycache__/
+*.pyc
+sync_config.jsonc
