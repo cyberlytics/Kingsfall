@@ -42,7 +42,7 @@ class Game:
                     units = message["data"]["unitIds"]
                     target_x = message["data"]["targetX"]
                     target_y = message["data"]["targetY"]
-                    for unit in self.user.player.units:
+                    for unit in user.player.units:
                         if unit.id in units:
                             unit.set_target(target_x,target_y)
                 self.users_messages.task_done()

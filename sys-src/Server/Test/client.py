@@ -12,7 +12,7 @@ async def simuliere_spieler(spieler_id):
 
             # 1. Login-Prozess
             login_packet = {
-                "action": "register",
+                "action": "login",
                 "data": {"username": name, "password": "geheimes_passwort"},
             }
             await websocket.send(json.dumps(login_packet))
