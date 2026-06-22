@@ -1,0 +1,123 @@
+\PassOptionsToPackage{type=CC,modifier=by,version=4.0}{doclicense}
+\documentclass[conference,a4paper,flushend]{cs-techrep}
+\pdfoutput=1 % pdflatex hint for arxiv.org (within first 5 lines)
+
+% Class cs-techrep.cls loads biblatex / biber with predefined options
+\addbibresource{embedded.bib}       % its content is declared below, embedded within this tex-file
+\addbibresource{webdev_commons.bib} % includes REST, React, Angular, Vue, Svelte, Docker, AWS-*, Socket.IO, and many more!
+\addbibresource{cpn_all_all.bib}    % includes all previous CyberLytics@OTH-AW technical reports
+
+% ======================================================================
+% EDIT THESE:
+
+\cstechrepAuthorListTex{Hashem Azaabi, Paul Gempel, Matthias Kranz, Kevin Köhler, Stephan Schröter, Christoph P.\ Neumann\,\orcidlink{0000-0002-5936-631X}}
+\cstechrepAuthorListBib{Hashem Azaabi and Paul Gempel and Matthias Kranz and Kevin Köhler and Stephan Schröter and Christoph P. Neumann}
+
+% Capitalization: https://capitalizemytitle.com/style/Chicago/
+\cstechrepTitleTex{Kingsfall: Ein 2D Mehrspieler Spiel für PC und Laptop}
+ % IF you need manual linebreaks in the titel, then clone the title without linebreaks for BibTeX:
+\cstechrepTitleBib{{\cstechrepTitleTex}}
+
+\cstechrepDepartment{CyberLytics\-/Lab an der Fakultät Elektrotechnik, Medien und Informatik} % DE
+\cstechrepInstitution{Ostbayerische Technische Hochschule Amberg\-/Weiden}
+\cstechrepAddress{Amberg, Deutschland} % DE
+\cstechrepType{Technischer Bericht} % DE
+\cstechrepYear{2026}
+\cstechrepMonth{6}
+\cstechrepNumber{CL-TR-\cstechrepYear{}-42}
+\cstechrepLang{ngerman} % DE
+
+% Special remark on babel/csquotes terminology in regard with US-vs-UK:
+% en-US  = [english]/[american]/[usenglish] (+ [canadian])
+% en-UK  =           [british] /[ukenglish] (+ [australian]) <OXFORD>
+% For cs-techrep (like ACM), the recommended english variant is en-US!
+
+% DO NOT DELETE THIS:
+\filecontentsForceExpansion|[] % force command expansion inside a filecontents* environment
+\begin{filecontents*}[overwrite]{selfref.bib}
+    @TECHREPORT{selfref,
+        author = {|cstechrepAuthorListBib},
+        title  = {\cstechrepTitleBib},
+        institution = {\cstechrepInstitution, \cstechrepDepartment},
+        type   = {\cstechrepType},
+        number = {\cstechrepNumber},
+        year   = {|cstechrepYear},
+        month  = {|cstechrepMonth},
+        langid = {|cstechrepLang},
+    }
+\end{filecontents*}
+
+% ======================================================================
+% EDIT THIS:
+
+
+
+\usepackage{fontawesome} % i.a., \faWarning{}
+\usepackage{relsize}     % i.a., \textsmaller{...}
+\usepackage{lipsum}      % for blindtext
+
+% ======================================================================
+
+% cf. https://ctan.org/pkg/acronym
+% Usage:
+% singular, within sentence       = \ac{gui}
+% singular, beginning of sentence = \Ac{gui}
+% plural, within sentence         = \acp{gui}
+% plural, beginning of sentence   = \Acp{gui}
+\begin{acronym}
+    \acro{gui}[GUI]{Graphical User Interface}
+    \acro{ide}[IDE]{Integrated Development Environment}
+\end{acronym}
+
+% https://www.silbentrennung24.de/
+% https://www.hyphenation24.com/
+\hyphenation{block-chain block-chains Ethe-re-um}
+
+\begin{document}
+\selectlanguage{\cstechrepLang}
+
+\maketitle
+
+\begin{abstract}
+Kingsfall ist ein rundenbasiertes Multiplayer-Spiel, bei dem sich Spieler auf einer 2D-Karte gegenseitig duellieren.
+Der Client ist eine Java-Applikation und läuft auf jedem PC bzw. Laptop.
+Aufgrund des minimalen graphischen Designs und der damit verbundenen geringen Leistungsanforderung ist das Spiel auch auf schwachen Rechnern lauffähig.
+\end{abstract}
+
+% A list of IEEE Computer Society appoved keywords can be obtained at
+% http://www.computer.org/mc/keywords/keywords.htm
+
+\input{chapters/intro}
+
+\input{chapters/related_work}
+
+\input{chapters/requirements} 
+
+\section{Architektur von Kingsfall}
+\input{chapters/global_architecture}
+\input{chapters/libgdx}
+\input{chapters/client}
+\input{chapters/server}
+\input{chapters/database}
+\input{chapters/shop}
+
+\section{Validierung}
+\input{chapters/testing}
+
+
+\section{Evaluierung und Limitierungen}
+\subsection{Stärken}
+Da wir den Client in Java geschrieben haben, ist das Spiel plattformunabhängig. Weil Java in einer virtuellen Maschine\cite{java-tutorial} ausgeführt wird, läuft das Spiel auf jedem Betriebssystem. Die zweite Stärke ist die verschlüsselte Kommunikation zwischen Client und Server über TLS\cite{rfc8446}. Diese ermöglicht es, auch Zahlungen in unserem Spiel zu haben, ohne zu riskieren, dass Zahlungsdaten in die Hände von Hackern geraten. Auch das Login- bzw. Registrierungssystem ist nur dank der Verschlüsselung möglich, da sonst Dritte unbefugt diese sensiblen Daten durch das Auslesen von Netzwerkverkehr erhalten könnten. Außerdem zeichnet sich unser Projekt durch serverseitige Containerisierung\cite{docker} aus. Diese bringt eine Reihe von Vorteilen mit sich. Der erste ist die Skalierbarkeit im Zusammenhang mit Portabilität. Bei einem höheren Spieleraufkommen lässt sich einfach ein neuer Server auf der Backend-Seite hinzufügen und der Container wird auf der neuen Instanz installiert. Dies erfolgt mit einem sehr geringen Aufwand, weil man keinerlei Pakete vorher installieren muss oder Einstellungen an dem Server vornehmen muss, sondern einfach nur die Docker-Images bauen muss. Zudem ermöglicht es, dass man Systeme, die in unterschiedlichen Programmiersprachen geschrieben sind, auf dem gleichen Server mit einer strikten Trennung untereinander laufen lassen kann. In unserem Fall ist es so, dass sich auf dem PayPal-Client eine Node.js-Anwendung befindet und auf dem kingsfall\_main eine Python-Anwendung. Damit einher geht, dass unterschiedliche Entwicklerteams an den beiden gerade genannten Systemen arbeiten können, ohne sich in die Quere zu kommen.
+\subsection{Schwächen}
+Eine Schwäche an unserem Projekt ist, dass man auf andere Menschen angewiesen ist, um es zu spielen, da es keinen Offline-Modus gibt. Somit wäre eine Verbesserung, KI-Gegner hinzuzufügen.
+Auch bezüglich der Sprache gibt es bessere Alternativen auf der Serverseite. Python hat bei wenigen Spielern einen geringen RAM-Verbrauch, da die Laufzeitumgebung, in der Python läuft, speichertechnisch klein ist. Bei einer großen Spieleranzahl verliert Python jedoch den Performance-Vergleich zu anderen Sprachen wie Java aufgrund des großen Objekt-Overheads und der unperformanteren Garbage Collection von ersterem. Auch ist unsere Server-Anwendung nicht dynamisch skalierbar, da wir kein Kubernetes verwenden. Bei einer größeren Spieleranzahl muss unsere Anwendung manuell vertikal durch das Vergeben von mehr Rechenressourcen an den Container oder horizontal durch das Hinzufügen von Containern auf anderen Server-Instanzen skaliert werden.
+
+\section{Lessons Learned}
+
+Bei der Aufgabenverteilung zwischen Client und Server hatten wir am Anfang Unsicherheiten, die dazu geführt haben, dass wir am Anfang die gesamte Spiel-Logik auf dem Client programmiert haben. Im Spiel hatte der Server lediglich die Funktion, die Nachrichten zwischen den Clients per Broadcast zu verteilen. Diese Art der Architektur hat das große Defizit, dass keine Verifizierung von Spielaktionen stattfinden kann und somit clientseitige Manipulation einfach möglich ist. Außerdem ist es so extrem schwer, die Clients synchron zu halten, wenn jeder seine eigenen Berechnungen durchführt. Daraufhin haben wir fast die komplette Spiel-Logik und die damit einhergehenden Berechnungen auf das Backend verlagert, was viel Zeit in Anspruch nahm.
+
+% ======== References =========
+\sloppy
+\printbibliography[notcategory=selfref]
+
+\end{document}

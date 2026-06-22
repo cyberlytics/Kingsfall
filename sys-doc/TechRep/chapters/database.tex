@@ -1,0 +1,33 @@
+\subsection{Persistente Speicherung}
+Um relevante Daten persistent abzuspeichern, wird die NoSQL-Datenbank MongoDB\cite{mongodb} verwendet. Dabei handelt es sich um eine dokumentbasierte Art der Speicherung, welche Daten in JSON-Format in Collections sammelt und abspeichert. Angesprochen wird die Datenbank über den Cloud-Service 
+MongoDB Atlas\cite{mongodb-atlas}. Eine Verbindung zur Datenbank kann mit der Datei \verb|db_con.sh| direkt vom Server aus hergestellt werden. Unter der Verwendung 
+der Bibliothek \texttt{pymongo}\cite{pymongo} wird in der Klasse \texttt{dbhandler.py} mit der Datenbank kommuniziert. Dabei ist \texttt{dbhandler.py} selbst nur 
+als Oberklasse gedacht, welche allgemein nur die Verbindung zur Datenbank aufbaut. Die verschiedenen Funktionalitäten sowie die Auswahl der gewünschten Collection werden in der Klasse \texttt{UserHandler}
+bereitgestellt. Zu den bereitgestellten Methoden zählen:
+\begin{itemize}
+    \item \texttt{register(data : dictionary)} Legt ein Dokument für einen Nutzer in der DB an. Die Registrierung geschieht nach folgendem Schema: \par
+\end{itemize}
+\begin{lstlisting}[language=Python, xleftmargin=4pt]
+    {
+        "username" : string (min. 3 Zeichen, einmalig),
+        "password" : string (min. 8 Zeichen),
+        "init_login" : date (Datum der Registrierung),
+        "skins" : dictionary (Vom Spieler erhaltene Skins),
+        "stats" : dictionary (Spieler-Statistik)
+    }
+\end{lstlisting}
+Die Methode gibt einen Boolean, welcher dem Server dazu dient, den Nutzer als eingeloggt zu erkennen, und eine detaillierte Nachricht
+mit Informationen für den Client in JSON-Format zurück.
+\begin{itemize}
+    \item  \texttt{login(username : string, password : string)} Bereits registrierter Nutzer wird eingeloggt. \par Ähnlich wie bei \texttt{register} wird ein Boolean und eine JSON-Nachricht zurückgegeben
+    \item \texttt{update\_statistics\_game(username : string, stats)} Wird nach jeder gespielten Runde aufgerufen und speichert/aktualisiert
+                                                                \begin{itemize}
+                                                                    \item Anzahl absolvierter Spiele
+                                                                    \item Anzahl gewonnener Spiele
+                                                                    \item Anzahl entwickelter Truppen
+                                                                    \item Summe ausgegebenen Goldes
+                                                                \end{itemize}
+    \item \texttt{load\_skins(username : string)} Jeder registrierte Spieler kann Skins erhalten. Die Funktion gibt eine JSON-Nachricht, die eine Liste der User-Skins enthält, zurück.
+\end{itemize}
+
+Die Methoden der Klasse werden in der Datei \verb|dbtest.py| mittels einfachen Unittests geprüft.

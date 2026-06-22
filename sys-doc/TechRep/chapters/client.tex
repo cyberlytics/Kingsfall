@@ -1,0 +1,50 @@
+\subsection{Client}
+Kingsfall startet mit einer Aufforderung an die Spieler, sich anzumelden bzw. zu registrieren\cite{rfc6455}.
+Kommt es bei diesem Schritt zu einem Fehler, so wird eine Fehlermeldung angezeigt.
+Bei erfolgreicher Anmeldung, wird das Hauptmenü geöffnet.
+Hier kann der Spieler wieder eine Spielbeitrittsanfrage senden, seine Skins anschauen oder sich wieder abmelden.
+Sobald sich genügend Spieler beim Server zu einem Spiel angemeldet haben, teilt dies der Server inklusive
+zusätzlichen Informationen wie z.B. die Spieleranzahl und die Startuhrzeit, den Clients mit.
+Kingsfall unterstützt Spielrunden von 2 bis 5 Spielern.
+Für jede Spieleranzahl wird eine eigene Karte bereitgehalten.
+Nun wird eine Karte mit jeweils einer Burg pro Spieler dargestellt.
+Die Positionen der Burgen werden während der Initialisierung anhand der vom Server übermittelten Informationen gesetzt.
+Jede Burg ist einem Spielerteam zugeordnet und wird mit einem entsprechenden Skin dargestellt. 
+Jedes Team hat außerdem die Möglichkeit, eine Goldmine zu erwerben. 
+Beim Betätigen des Kaufbuttons überprüft der Client zunächst, ob ausreichend Gold für den Kauf vorhanden ist. 
+Ist dies der Fall, sendet der Client eine JSON-Nachricht mit action: \textbf{buy\_mine} an dem Server. 
+Nach erfolgreicher Verarbeitung bestätigt der Server den Kauf und erhöht die Goldproduktion des jeweiligen Teams, sodass dieses in kürzeren Zeitabständen mehr Gold erhält.
+Der Client führt keine eigene Simulation der Spielwelt mehr aus, sondern empfängt regelmäßig Snapshots mit dem aktuellen Zustand der Entitäten\cite{libgdx}. 
+Diese Daten enthalten unter anderem die Positionen, Lebenspunkte, Ressourcen sowie die verwendeten Skins der Spielelemente.
+
+Die Klasse \textbf{SnapshotMessage} ist dafür verantwortlich, die vom Server empfangenen Daten zu dekodieren\cite{json} und den Zustand der lokalen Objekte im Client zu aktualisieren. 
+Die grafischen Ressourcen der Skins werden lokal zusammen mit der Anwendung gespeichert. 
+Die Aktivierung der einzelnen Skins wird jedoch weiterhin vom Backend kontrolliert. 
+Dazu sendet der Server entsprechende Identifikatoren, anhand derer der Client die freigeschalteten Skins auswählt.
+Eine weitere wichtige Aufgabe des Clients ist die Verarbeitung der Spielereingaben. 
+Jeder Spieler besitzt eine eindeutige Player-ID und jede Einheit eine eigene Unit-ID. 
+Dadurch kann der Client feststellen, welche Einheiten dem aktuellen Spieler gehören. 
+Somit können nur eigene Einheiten ausgewählt und gesteuert werden.
+
+Wird eine Bewegung einer ausgewählten Einheit ausgelöst, so erstellt der Client eine entsprechende Nachricht und sendet diese an das Backend. 
+Die eigentliche Berechnung der Bewegung erfolgt anschließend durch die Serversimulation. 
+Nach der Aktualisierung des Spielzustands sendet der Server einen neuen Snapshot an die verbundenen Clients.
+
+Da Snapshots nur in bestimmten Zeitabständen übertragen werden, kann es zwischen den empfangenen Positionen zu sichtbaren Sprüngen kommen. 
+Um dies zu vermeiden, besitzt der Client ein Interpolationssystem\cite{libgdx}. 
+Die Klasse \textbf{InterpolationSystem} berechnet eine flüssige Übergangsdarstellung zwischen der zuletzt bekannten Position und der vom Server erhaltenen neuen Position. 
+Dadurch wird eine gleichmäßige Bewegung der Einheiten ermöglicht, ohne die Autorität der Serversimulation zu verändern.
+
+Zum Ende einer Spielrunde informiert der Server die Clients über das Spielergebnis. 
+Hierfür werden JSON-Nachrichten mit unterschiedlichen action-values \textbf{game\_over} oder \textbf{win} versendet. 
+Jeder Client erhält dabei eine individuelle Nachricht entsprechend seines Spielergebnisses. 
+Erhält ein Spieler eine JSON-Nachricht mit action = \textbf{game\_over}, wird der \textbf{LoserScreen} angezeigt. 
+Bei einer JSON-Nachricht mit action = \textbf{win} wird entsprechend der \textbf{WinnerScreen} geöffnet.
+
+Für die Kommunikation mit dem Server ist die Klasse Networkmanager zuständig, über die Nachrichten gesendet werden können.
+Andere Klassen können hier über das Interface MessageI sich als Empfänger registrieren. Alle Nachrichten mit der angegebenen Action werden nun weitergeleitet.
+
+\begin{figure}[h]
+\includegraphics[width=\linewidth]{images/NetworkManager.png}
+\caption{Beispiel der Main Klasse als Nachrichtenempfänger}
+\end{figure}
