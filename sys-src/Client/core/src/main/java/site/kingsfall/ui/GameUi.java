@@ -8,7 +8,6 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 
-import site.kingsfall.entities.GoldMine;
 import site.kingsfall.entities.Unit;
 import site.kingsfall.game.MainGame;
 import site.kingsfall.network.Networkmanager;
@@ -94,10 +93,12 @@ public class GameUi extends Table {
         top.add(timerLab);
 
 
-        TextButton buyGoldMineButton = new TextButton("Buy Gold Mine - " + GoldMine.cost + "$", game.getSkin());
+        TextButton buyGoldMineButton = new TextButton("Buy Gold Mine - " + 50 + "$", game.getSkin());
         buyGoldMineButton.addListener(new ClickListener() {
+
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
+                    System.out.println("BUY GOLD MINE BUTTON CLICKED");
                     JSONObject msg = new JSONObject();
 
                     msg.put("action", "buy_mine");
@@ -106,7 +107,7 @@ public class GameUi extends Table {
 
                     msg.put("data", data);
 
-
+                    System.out.println("SEND JSON: " + msg.toString());
                     network.sendMsg(msg);
                 }
             }

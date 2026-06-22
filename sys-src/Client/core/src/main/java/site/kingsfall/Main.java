@@ -13,6 +13,7 @@ import site.kingsfall.ui.LoginScreen;
 import site.kingsfall.ui.LoserScreen;
 import site.kingsfall.ui.WinerScreen;
 
+
 /**
  * Login Page
  */
@@ -32,7 +33,11 @@ public class Main extends Game implements Networkmanager.MessageI {
     @Override
     public void create() {
         networkmanager = new Networkmanager();
-        networkmanager.registerReceiver(StartAction, this);
+        //networkmanager.registerReceiver(StartAction, this);
+        networkmanager.registerReceiver("start", this);
+        networkmanager.registerReceiver("game_over", this);
+        networkmanager.registerReceiver("winner", this);
+        
         networkmanager.connect();
 
         skinSelection = new int[] {0, 0};
@@ -55,7 +60,7 @@ public class Main extends Game implements Networkmanager.MessageI {
     /**
      * Start Game
      */
-    @Override
+    /*@Override
     public void messageReceived(JSONObject msg) {
         JSONObject datamsg = msg.getJSONObject("data");
 
@@ -64,31 +69,36 @@ public class Main extends Game implements Networkmanager.MessageI {
             setScreen(game);
         });
     }
+    */
 
+    @Override
+    public void messageReceived(JSONObject msg) {
 
-    /**
-     * End Game
-     */
-    public JSONObject messageReceivedToEnd(JSONObject msg) {
+    String action = msg.getString("action");
+
+    //System.out.println("Received: " + action);
+
+    if(action.equals("start")) {
         JSONObject datamsg = msg.getJSONObject("data");
 
-        if (datamsg.getString("action").equals("game_over")) {
+        Gdx.app.postRunnable(() -> {
+            game = new MainGame(this, datamsg);
+            setScreen(game);
+        });
+    }
 
+    if(action.equals("game_over")) {
         Gdx.app.postRunnable(() -> {
             setScreen(new LoserScreen(game));
         });
-        return datamsg;
-        }
+    }
 
-        else{
+    if(action.equals("win")) {
         Gdx.app.postRunnable(() -> {
             setScreen(new WinerScreen(game));
         });
-        return datamsg;
         }
     }
-
-
 
 
     @Override
