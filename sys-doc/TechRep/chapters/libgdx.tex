@@ -1,5 +1,10 @@
 \subsection{Gameengine libGDX}
 
+\begin{figure}[h]
+	\includegraphics[width=\linewidth]{images/libGDX.png}
+	\caption{Klassendiagramm der Klassen Main und Login}
+\end{figure}
+
 Die Gameengine libGDX\cite{libgdx} kommt bereits als Gradle-Projekt mit den zwei Modulen core und lwjgl3.
 Die von libGDX bereitgestellten Scripts im zweitgenannten Modul starten die App und kümmern sich um die Schnittstelle zur Java Lightweight Game Library\cite{lwjgl}.
 Nach dem Erstellen des Fensters wird eine Instanz von der Main-Klasse im Modul core erstellt, welche unseren Code ausführt.
@@ -7,8 +12,3 @@ Nach dem Erstellen des Fensters wird eine Instanz von der Main-Klasse im Modul c
 Erwähnenswert aus libGDX ist die Klasse Game und das Interface Screen.
 Ein Objekt von Game hat die Methode setScreen(), welche den alten Screen beendet und den neuen anzeigt. Die Klasse Main erbt von Game.
 Die Klassen im ui-Package implementieren Screen und stellen somit den jeweiligen Inhalt bereit.
-
-\begin{figure}[h]
-\includegraphics[width=\linewidth]{images/libGDX.png}
-\caption{Klassendiagramm der Klassen Main und Login}
-\end{figure}
