@@ -23,7 +23,7 @@ class Game:
 
     async def game_loop(self):
         for user in self.users:
-            await user.send_message({"action": "start" , "data":{"startTime" : time.time_ns() // 1000000,  "users" : self.number_of_users, "id" : user.player.player_id, "unitSkins": ",".join(str(user.player.unit_skin) for user in self.users) , "castleSkins": ",".join(str(user.player.castle_skin) for user in self.users)}})
+            await user.send_message({"action": "start" , "data":{"startTime" : time.time_ns() // 1000000,  "players" : self.number_of_users, "id" : user.player.player_id, "unitSkins": ",".join(str(user.player.unit_skin) for user in self.users) , "castleSkins": ",".join(str(user.player.castle_skin) for user in self.users)}})
         tick_rate =0.5
         while self.is_running:
             start_time =time.perf_counter()
