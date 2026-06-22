@@ -2,6 +2,7 @@ import asyncio
 import time
 from combat import Combat
 from unit import Unit
+from gold_mine import Gold_Mine
 
 
 class Game:
@@ -38,6 +39,9 @@ class Game:
                     pos_y = user.player.castle.pos_y
                     user.player.units.append(Unit(self.last_unit_id,pos_x,pos_y,pos_x,pos_y,user.player.player_id))
                     self.last_unit_id+=1
+                elif  message["action"] == "buy_mine" and user.player.gold_amount >= Gold_Mine.GOLDMINE_PRICE:
+                    user.player.add_gold_mine()
+                    user.player.gold_amount-=Gold_Mine.GOLDMINE_PRICE
                 elif message["action"] == "move":
                     units = message["data"]["unitIds"]
                     target_x = message["data"]["targetX"]
@@ -52,6 +56,7 @@ class Game:
             for user in self.users:
                 all_castles.append(user.player.castle)
                 all_units+=user.player.units
+                user.player.update_gold_mines()
             killed_units, destroyed_castles = self.combat.update(all_units,all_castles,tick_rate)
             snapshot = self.build_snapshot_json(all_castles,all_units)
             print(snapshot)
