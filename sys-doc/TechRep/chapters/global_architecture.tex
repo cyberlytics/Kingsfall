@@ -6,7 +6,7 @@ Zur Übersicht haben wir diese nochmals logisch gespalten.
 Client und Server kommunizieren über das Websocket-Protokoll\cite{rfc6455}, da dieses ausreichend schnell ist und alle Pakete aufgrund von TCP sicher ankommen.
 Außerdem kann der Server ebenfalls jederzeit Pakete schicken. Der Datentransfer wird hierbei über TLS\cite{rfc8446} verschlüsselt.
 Beim Start der App wird die Verbindung zum Server hergestellt (https://game.kingsfall.site). Sie besteht bis zum Schließen der App.
-Nach dem Verbindungsaufbau wird nur noch im JSON-Format kommuniziert. Dieses bietet eine gute Struktur.
+Nach dem Verbindungsaufbau wird nur noch im JSON-Format\cite{json} kommuniziert. Dieses bietet eine gute Struktur.
 Jede JSON-Nachricht besitzt das Attribut \enquote{action}, anhand dessen das Paket intern zugeordnet und weitergeleitet werden kann.
 Der Rest der Nachricht ist ein weiteres JSON-Objekt, welches über \enquote{data} erhältlich ist. In diesem sind dann die action-spezifischen Informationen enthalten.
 

@@ -1,5 +1,5 @@
 \subsection{Server}
-Der Server ist eine AWS-Lightsail-Instanz. Auf dieser läuft \textbf{Docker Compose}\cite{docker} mit folgenden Containern:
+Der Server ist eine AWS-Lightsail-Instanz\cite{aws}. Auf dieser läuft \textbf{Docker Compose}\cite{docker} mit folgenden Containern:
 \begin{itemize}
 	\item Nginx Proxy Manager
 	\item kingsfall\_main
@@ -19,7 +19,7 @@ Der Server ist eine AWS-Lightsail-Instanz. Auf dieser läuft \textbf{Docker Comp
 		\includegraphics[width=\linewidth]{images/snapshot_message.png}
 		\caption{Aufbau der Snapshot-Nachricht}
 	\end{figure}
-	Der kingsfall\_main Container enthält die Spiel-Logik des Backends, die Registrierung, den Login, den Shop. Die Hauptklasse in diesem Container ist die Game\_Server-Klasse. Diese empfängt die Nachrichten mit Websockets und verarbeitet sie weiter. Die Methode, die beim Erreichen einer Nachricht als Erstes aufgerufen wird, ist die handler-Methode, welche die Nachricht vom JSON-Format in Variablen zerlegt. Je nachdem, ob der Client entweder im Spiel ist oder im Menü, wird die Nachricht an die Game-Klasse für Ersteres und an die process\_action-Methode für Zweiteres weitergeleitet. In der process\_action-Methode wird die Nachricht wiederum an die entsprechenden Klassen weitergeleitet, die für Shop, Login, Registrierung zuständig sind.
+	Der kingsfall\_main Container enthält die Spiel-Logik des Backends, die Registrierung, den Login, den Shop. Die Hauptklasse in diesem Container ist die Game\_Server-Klasse. Diese empfängt die Nachrichten mit Websockets und verarbeitet sie weiter. Die Methode, die beim Erreichen einer Nachricht als Erstes aufgerufen wird, ist die handler-Methode, welche die Nachricht vom JSON-Format\cite{json} in Variablen zerlegt. Je nachdem, ob der Client entweder im Spiel ist oder im Menü, wird die Nachricht an die Game-Klasse für Ersteres und an die process\_action-Methode für Zweiteres weitergeleitet. In der process\_action-Methode wird die Nachricht wiederum an die entsprechenden Klassen weitergeleitet, die für Shop, Login, Registrierung zuständig sind.
 	Wenn es sich um eine Nachricht mit der start\_game-Aktion handelt, dann wird gewartet, bis vier andere Spieler ebenfalls ein Spiel starten wollen. Ist das der Fall, wird ein Game-Objekt erstellt und die Spielschleife über die game\_loop-Methode, welche Teil der Game-Klasse ist, gestartet.
 	Wenn jetzt eine Ingame-Nachricht das game\_server-Objekt erreicht, dann wird diese über die add\_message-Methode der Warteschlange des Game-Objekts angefügt. Im Game-Loop werden dann die Nachrichten der Warteschlange abgearbeitet. Dabei gibt es drei Arten von Nachrichten:
 	\begin{itemize}
@@ -27,9 +27,9 @@ Der Server ist eine AWS-Lightsail-Instanz. Auf dieser läuft \textbf{Docker Comp
 		\item move
 		\item buy\_goldmine
 	\end{itemize}
-	Die buy\_unit und die buy\_goldmine signalisieren dem Server, dass der Client eine Goldmine oder eine Truppe kaufen will. Die move-Nachricht zeigt dem Server, wo die Truppen des Clients hinbewegt werden sollen. Der Client verarbeitet diese Nachricht in einem Tick von einer halben Sekunde und erstellt eine Snapshot-Nachricht, die in Abbildung 5 dargestellt ist.
+	Die buy\_unit und die buy\_goldmine signalisieren dem Server, dass der Client eine Goldmine, welche die Goldproduktion jede 1,5 Sekunde um eins erhöht, oder eine Truppe kaufen will. Die move-Nachricht zeigt dem Server, wo die Truppen des Clients hinbewegt werden sollen. Der Client verarbeitet diese Nachricht in einem Tick von einer halben Sekunde, erhöht den Goldstand der einzelnen Spieler um eins und erstellt eine Snapshot-Nachricht, die in Abbildung 5 dargestellt ist.
 	
-Es werden also die Positionen und die Gesundheit aller Units sowie die der Castles gesendet. Zusätzlich wird der aktuelle Goldstand der Spieler gesendet. 
+Es werden also die Positionen und die Gesundheit aller Units sowie die der Castles gesendet. Bei Units werden zusätzlich die Ziele, zu denen die Clients die Units bewegen wollen, das Team der Unit also zu welchem Spieler sie gehören und eine ID, die sie eindeutig identifiziert, gesendet. Bei Castles wird außerdem der Goldstand des Spielers gesendet, zu dem diese zugehörig sind.
 	
 	\item \textbf{Paypal:} Näheres später.
 	

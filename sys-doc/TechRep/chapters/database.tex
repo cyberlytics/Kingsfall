@@ -1,7 +1,7 @@
 \subsection{Persistente Speicherung}
 Um relevante Daten persistent abzuspeichern, wird die NoSQL-Datenbank MongoDB\cite{mongodb} verwendet. Dabei handelt es sich um eine dokumentbasierte Art der Speicherung, welche Daten in JSON-Format in Collections sammelt und abspeichert. Angesprochen wird die Datenbank über den Cloud-Service 
 MongoDB Atlas\cite{mongodb-atlas}. Eine Verbindung zur Datenbank kann mit der Datei \verb|db_con.sh| direkt vom Server aus hergestellt werden. Unter der Verwendung 
-der Bibliothek \texttt{pymongo} wird in der Klasse \texttt{dbhandler.py} mit der Datenbank kommuniziert. Dabei ist \texttt{dbhandler.py} selbst nur 
+der Bibliothek \texttt{pymongo}\cite{pymongo} wird in der Klasse \texttt{dbhandler.py} mit der Datenbank kommuniziert. Dabei ist \texttt{dbhandler.py} selbst nur 
 als Oberklasse gedacht, welche allgemein nur die Verbindung zur Datenbank aufbaut. Die verschiedenen Funktionalitäten sowie die Auswahl der gewünschten Collection werden in der Klasse \texttt{UserHandler}
 bereitgestellt. Zu den bereitgestellten Methoden zählen:
 \begin{itemize}

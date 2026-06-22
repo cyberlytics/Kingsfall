@@ -4,7 +4,7 @@ Aus dem Hauptmenü erreicht der Spieler das Skin-Menü. Bevor der Spieler das Sp
 Der Client sendet zunächst eine Anfrage an den Server, welche Skins im Besitz des Spielers sind. Als Antwort erhält er für jede Skin-Gruppe (Burg und Einheit)
 eine Bitmaske. Nur Skins, die an der jeweiligen Stelle in der Bitmaske eine 1 haben, sind verfügbar. Alle anderen werden ausgegraut und sind nicht auswählbar.
 
-Skins sind über Lootboxen erhältlich. Der Screen um diese zu öffnen, ist über das Skin-Menü erreichbar.
+Skins sind über Lootboxen erhältlich. Der Screen, um diese zu öffnen, ist über das Skin-Menü erreichbar.
 Der Client sendet nun wieder eine Anfrage an den Server, um die Anzahl der ungeöffneten Lootboxen zu erhalten.
 Wird eine Lootbox geöffnet, so meldet dies der Client beim Server und erhält als Antwort einen zufälligen, neuen Skin, den nun der Spieler zieht. Anschließend wird der neu erhaltene Skin in der Datenbank abgespeichert.
 
