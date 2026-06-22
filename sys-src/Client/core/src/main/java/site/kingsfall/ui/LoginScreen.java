@@ -24,7 +24,7 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
 
     private final Main main;
     private Viewport viewport;
-    private Stage stage;
+    /*private*/ Stage stage;
     private Label feedbackLab;
 
 

@@ -14,7 +14,7 @@ public class InterpolationSystem {
             if (u.state == Unit.State.MOVING) {
                 Vector2 dir = new Vector2(u.targetX - u.renderX, u.targetY - u.renderY);
 
-                if (dir.len2() > .1) {
+                if (dir.len2() > 1.5) {
                     dir.nor();
                     u.renderX += dir.x * SPEED * deltaTime;
                     u.renderY += dir.y * SPEED * deltaTime;

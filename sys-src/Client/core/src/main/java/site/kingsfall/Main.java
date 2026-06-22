@@ -24,7 +24,7 @@ public class Main extends Game implements Networkmanager.MessageI {
     private MainGame game;
     private Skin skin;
     JSONObject msg;
-    
+
 
     public int[] skinSelection;
 
@@ -59,8 +59,6 @@ public class Main extends Game implements Networkmanager.MessageI {
     public void messageReceived(JSONObject msg) {
         JSONObject datamsg = msg.getJSONObject("data");
 
-        int players = datamsg.getInt("players");
-
         Gdx.app.postRunnable(() -> {
             game = new MainGame(this, datamsg);
             setScreen(game);
@@ -75,20 +73,20 @@ public class Main extends Game implements Networkmanager.MessageI {
         JSONObject datamsg = msg.getJSONObject("data");
 
         if (datamsg.getString("action").equals("game_over")) {
-            
+
         Gdx.app.postRunnable(() -> {
             setScreen(new LoserScreen(game));
         });
-        return datamsg;            
+        return datamsg;
         }
 
         else{
         Gdx.app.postRunnable(() -> {
             setScreen(new WinerScreen(game));
-        });       
-        return datamsg;     
+        });
+        return datamsg;
         }
-    }    
+    }
 
 
 

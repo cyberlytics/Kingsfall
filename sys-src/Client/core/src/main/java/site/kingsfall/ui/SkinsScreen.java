@@ -26,7 +26,7 @@ public class SkinsScreen extends ScreenAdapter implements Networkmanager.Message
     private final Main main;
 
     private Viewport viewport;
-    private Stage stage;
+    /*private*/ Stage stage;
     private Texture selectionTexture;
     private Table castlesTable;
     private Table unitsTable;

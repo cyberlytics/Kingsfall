@@ -29,7 +29,7 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
     private final Main main;
 
     private Viewport viewport;
-    private Stage stage;
+    /*private*/ Stage stage;
     private SpriteBatch batch;
 
     // Lootbox Attributes

@@ -14,8 +14,6 @@ public class Assets {
     private static Texture map;
 
     public static void load() {
-        System.out.println(Gdx.files.internal("./").file().getAbsolutePath());
-
         int castlesAmount = 10;
         int unitsAmount = Math.toIntExact(Gdx.files.internal("GameSkins/units/").list().length);
 
