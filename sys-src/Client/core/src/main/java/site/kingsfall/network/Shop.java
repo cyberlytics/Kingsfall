@@ -40,11 +40,11 @@ public class Shop {
         return server.getAddress().getPort();
     }
 
-    public static void browse() {
+    public static void browse(String username) {
         Desktop desktop = Desktop.getDesktop();
 
         try {
-            desktop.browse(URI.create("http://localhost:%s".formatted(getPort())));
+            desktop.browse(URI.create("http://localhost:%s?username=%s".formatted(getPort(), username)));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }

@@ -96,7 +96,7 @@ public class LootboxScreen extends ScreenAdapter implements Networkmanager.Messa
         buyBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                Shop.browse();
+                Shop.browse(main.username);
             }
         });
         group.add(buyBtn).colspan(1).size(160, 50).pad(15);

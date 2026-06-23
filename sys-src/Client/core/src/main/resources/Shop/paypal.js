@@ -7,7 +7,12 @@ const paypalButtons = window.paypal.Buttons({
     },
    
    async createOrder() {
-        amount = document.getElementById("amount").value
+		username = new URLSearchParams(window.location.search).get("username");
+		if (username == null) {
+			resultMessage("No user specified");
+			return;
+		}
+        amount = document.getElementById("amount").value;
         try {
             const response = await fetch("https://shop.kingsfall.site/api/orders", {
                 method: "POST",
@@ -17,13 +22,14 @@ const paypalButtons = window.paypal.Buttons({
                 // use the "body" param to optionally pass additional order information
                 // like product ids and quantities
                 body: JSON.stringify({
+					user: username,
                     cart: [
                         {
                             id: "0",
                             quantity: amount,
-                        },
-                    ],
-                }),
+                        }
+                    ]
+                })
             });
 
             const orderData = await response.json();
@@ -82,8 +88,7 @@ const paypalButtons = window.paypal.Buttons({
                     orderData?.purchase_units?.[0]?.payments
                         ?.authorizations?.[0];
                 resultMessage(
-                    `Transaction ${transaction.status}: ${transaction.id}<br>
-          <br>See console for all available details`
+                    `Transaction ${transaction.status}`
                 );
                 console.log(
                     "Capture result",

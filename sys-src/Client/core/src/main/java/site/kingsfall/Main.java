@@ -26,7 +26,7 @@ public class Main extends Game implements Networkmanager.MessageI {
     private Skin skin;
     JSONObject msg;
 
-
+    public String username;
     public int[] skinSelection;
 
 
@@ -37,7 +37,7 @@ public class Main extends Game implements Networkmanager.MessageI {
         networkmanager.registerReceiver("start", this);
         networkmanager.registerReceiver("game_over", this);
         networkmanager.registerReceiver("winner", this);
-        
+
         networkmanager.connect();
 
         skinSelection = new int[] {0, 0};

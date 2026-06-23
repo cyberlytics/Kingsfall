@@ -128,6 +128,8 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
         loginBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                main.username = nameInp.getText();
+
                 JSONObject msg = new JSONObject();
                 msg.put("action", ACTION);
                 JSONObject data = new JSONObject();
@@ -182,13 +184,14 @@ public class LoginScreen extends ScreenAdapter implements Networkmanager.Message
         registerBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                //pw2Inp.getText().equals(pwInp.getText())
+                main.username = nameInp.getText();
+
                 if (pw2Inp.getText().equals(pwInp.getText())) {
                     JSONObject msg = new JSONObject();
                     msg.put("action", "register");
                     JSONObject data = new JSONObject();
                     data.put("username", nameInp.getText());
-                    data.put("password", nameInp.getText());
+                    data.put("password", pwInp.getText());
                     data.put("register", true);
                     msg.put("data", data);
 

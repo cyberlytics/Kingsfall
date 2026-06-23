@@ -32,10 +32,9 @@ public class Lwjgl3Launcher {
         //// You may also need to configure GPU drivers to fully disable Vsync; this can cause screen tearing.
 
         configuration.setWindowedMode(Main.WIDTH, Main.HEIGHT);
-<<<<<<< HEAD
+
         configuration.setResizable(true);
-=======
->>>>>>> e90544d1578be32b91012776c47bf2a061f5edfe
+
         //// You can change these files; they are in lwjgl3/src/main/resources/ .
         //// They can also be loaded from the root of assets/ .
         configuration.setWindowIcon("libgdx128.png", "libgdx64.png", "libgdx32.png", "libgdx16.png");
