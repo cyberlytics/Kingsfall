@@ -73,6 +73,7 @@ class UserHandler(DBHandler):
                 "castle": [0],
                 "unit": [0]
             },
+            "lootboxes": 2,
             "stats" : {
                 "gamesPlayed": 0,
                 "gamesWon": 0,
@@ -145,6 +146,27 @@ class UserHandler(DBHandler):
             stats["collectedSkins"] += 1
 
         self.collection.update_one({"username": username}, {"$set": {"stats": stats}}) 
+
+
+    def open_lootbox(self, username):
+        user = self.collection.find_one({"username": username})
+        if not user:
+            return False
+        
+        amount = user["lootboxes"]
+        amount -= 1
+
+        self.collection.update_one({"username": username}, {"$set": {"lootboxes": amount}})
+
+
+    def get_lootboxes(self, username):
+        user = self.collection.find_one({"username": username})
+        if not user:
+            return False
+        
+        amount = user["lootboxes"]
+
+        return amount
         
 
     # Skins

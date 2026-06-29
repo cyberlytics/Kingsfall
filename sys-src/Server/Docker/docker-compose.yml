@@ -35,8 +35,11 @@ services:
       - ./shop:/app
       - /app/node_modules
     environment:
+      - PAYPAL_MODE=${PAYPAL_MODE}
       - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID}
       - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET}
+      - PAYPAL_SANDBOX_ID=${PAYPAL_SANDBOX_ID}
+      - PAYPAL_SANDBOX_SECRET=${PAYPAL_SANDBOX_SECRET}
       - PORT=${PORT}
     networks:
       - proxy_net

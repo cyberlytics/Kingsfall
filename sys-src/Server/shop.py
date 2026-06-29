@@ -8,11 +8,15 @@ class Shop:
         self.amount_lootboxes = 2
 
     def handle(self, type, user):
+        self.amount_lootboxes = user.dbhandler.get_lootboxes(user.name)
+
         message=""
         if type == "amount":
             message = {'action': 'lootbox', 'data': {'type': 'amount', 'amount': self.amount_lootboxes}}
         elif type == "open" and self.amount_lootboxes != 0:
             self.amount_lootboxes-=1
+            user.dbhandler.open_lootbox(user.name)
+
             item = {"group": 0, "id" : 0}
             item["group"] = random.randint(0,1)
 
